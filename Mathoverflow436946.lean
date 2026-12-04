@@ -1993,7 +1993,7 @@ private lemma UltrametricPadicAlgNorm.tate_package {p : ℕ} [hp : Fact p.Prime]
 distinguished indeterminate `i₀` and norm `1` to all other indeterminates `i ≠ i₀`. -/
 private noncomputable def weightedGaussTerm (p : ℕ) [Fact p.Prime] {ι : Type*} (i₀ : ι)
     (Q : MvPolynomial ι ℚ_[p]) (α : ι →₀ ℕ) : ℝ :=
-  ‖MvPolynomial.coeff α Q‖ * ((p : ℝ)⁻¹) ^ (α i₀)
+  ‖Q.coeff α‖ * ((p : ℝ)⁻¹) ^ (α i₀)
 
 private noncomputable def weightedGaussNorm (p : ℕ) [Fact p.Prime] {ι : Type*} (i₀ : ι)
     (Q : MvPolynomial ι ℚ_[p]) : ℝ :=
@@ -2047,7 +2047,7 @@ private lemma weightedGaussNorm_eq_zero_iff (p : ℕ) [hp : Fact p.Prime] {ι : 
   constructor
   · intro h0
     ext α
-    rw [MvPolynomial.coeff_zero]
+    rw [AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
     by_contra hne
     have hpos := weightedGaussTerm_pos p i₀ (MvPolynomial.mem_support_iff.mpr hne)
     exact not_lt_of_ge ((weightedGaussTerm_le p i₀ Q α).trans h0.le) hpos
@@ -2068,7 +2068,7 @@ private lemma weightedGaussNorm_add_le (p : ℕ) [Fact p.Prime] {ι : Type*} (i�
   intro α
   have hr : 0 ≤ ((p : ℝ)⁻¹) ^ (α i₀) := pow_nonneg (inv_nonneg.mpr (Nat.cast_nonneg p)) _
   calc weightedGaussTerm p i₀ (Q + R) α
-      ≤ max ‖MvPolynomial.coeff α Q‖ ‖MvPolynomial.coeff α R‖ * ((p : ℝ)⁻¹) ^ (α i₀) := by
+      ≤ max ‖Q.coeff α‖ ‖R.coeff α‖ * ((p : ℝ)⁻¹) ^ (α i₀) := by
         simp only [weightedGaussTerm, MvPolynomial.coeff_add]
         exact mul_le_mul_of_nonneg_right (IsUltrametricDist.norm_add_le_max _ _) hr
     _ = max (weightedGaussTerm p i₀ Q α) (weightedGaussTerm p i₀ R α) :=
@@ -2128,7 +2128,7 @@ private lemma weightedGaussNorm_mul (p : ℕ) [hp : Fact p.Prime] {ι : Type*} (
     rw [le_div_iff₀ hw_pos, norm_mul]
     have hsum : ab.1 i₀ + ab.2 i₀ = γ i₀ := by
       rw [← Finsupp.add_apply, Finset.mem_antidiagonal.mp hab]
-    have hrew : ‖MvPolynomial.coeff ab.1 Q‖ * ‖MvPolynomial.coeff ab.2 R‖ *
+    have hrew : ‖Q.coeff ab.1‖ * ‖R.coeff ab.2‖ *
         ((p : ℝ)⁻¹) ^ (γ i₀) =
         weightedGaussTerm p i₀ Q ab.1 * weightedGaussTerm p i₀ R ab.2 := by
       simp only [weightedGaussTerm, ← hsum, pow_add]; ring
@@ -2193,14 +2193,14 @@ private lemma weightedGaussNorm_mul (p : ℕ) [hp : Fact p.Prime] {ι : Type*} (
         (Finset.mem_image_of_mem toLex (Finset.mem_filter.mpr ⟨hβs, hβ⟩))
   let γ₀ : ι →₀ ℕ := α₀ + β₀
   refine le_trans ?_ (weightedGaussTerm_le p i₀ (Q * R) γ₀)
-  let mainTerm : ℚ_[p] := MvPolynomial.coeff α₀ Q * MvPolynomial.coeff β₀ R
+  let mainTerm : ℚ_[p] := Q.coeff α₀ * R.coeff β₀
   let restTerm : ℚ_[p] :=
     ∑ ab ∈ (Finset.antidiagonal γ₀).erase (α₀, β₀),
-      MvPolynomial.coeff ab.1 Q * MvPolynomial.coeff ab.2 R
-  have hsplit : MvPolynomial.coeff γ₀ (Q * R) = mainTerm + restTerm := by
+      Q.coeff ab.1 * R.coeff ab.2
+  have hsplit : (Q * R).coeff γ₀ = mainTerm + restTerm := by
     rw [MvPolynomial.coeff_mul]
     exact (Finset.add_sum_erase (Finset.antidiagonal γ₀)
-      (fun ab => MvPolynomial.coeff ab.1 Q * MvPolynomial.coeff ab.2 R)
+      (fun ab => Q.coeff ab.1 * R.coeff ab.2)
       (Finset.mem_antidiagonal.mpr rfl)).symm
   have hw_pos : 0 < ((p : ℝ)⁻¹) ^ (γ₀ i₀) :=
     pow_pos (inv_pos.mpr (Nat.cast_pos.mpr hp.out.pos)) _
@@ -2223,7 +2223,7 @@ private lemma weightedGaussNorm_mul (p : ℕ) [hp : Fact p.Prime] {ι : Type*} (
       have hsum_ab : ab.1 + ab.2 = α₀ + β₀ :=
         Finset.mem_antidiagonal.mp (Finset.mem_of_mem_erase hab)
       rw [← mul_lt_mul_iff_left₀ hw_pos, hmain_w]
-      have hrew : ‖MvPolynomial.coeff ab.1 Q * MvPolynomial.coeff ab.2 R‖ *
+      have hrew : ‖Q.coeff ab.1 * R.coeff ab.2‖ *
           ((p : ℝ)⁻¹) ^ (γ₀ i₀) =
           weightedGaussTerm p i₀ Q ab.1 * weightedGaussTerm p i₀ R ab.2 := by
         have hi : ab.1 i₀ + ab.2 i₀ = γ₀ i₀ := by rw [← Finsupp.add_apply, hsum_ab]

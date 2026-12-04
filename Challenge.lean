@@ -5,6 +5,7 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.Topology.Algebra.Nonarchimedean.AdicTopology
 
 @[expose] public section
+set_option maxSynthPendingDepth 3
 
 namespace Mathoverflow436946
 
