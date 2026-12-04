@@ -1,0 +1,230 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Huber Topologies on Formal Power Series Rings over p-Adic and Valued Fields"
+  description: >-
+    Self-contained Lean 4 resolution of MathOverflow Question 436946 (posed by
+    Noam Nissan on December 20, 2022; edited December 24, 2022), asking whether
+    the formal power series ring Q_p[[t]] carries a Huber (f-adic) ring topology
+    for which the coefficient inclusion Q_p -> Q_p[[t]] is continuous, together
+    with the companion 17-page AMS LaTeX paper in paper/mathoverflow_436946.tex.
+    Proves automatic Tate reduction and automatic continuity of all coefficient
+    functionals via geometric-series unit inversion and a nested-coset Baire
+    category lemma, ruling out complete separated Huber ring uniformities on
+    K[[X_sigma]] (for every nontrivially normed field K and finite nonempty
+    sigma), complete separated linearly adic uniformities and complete
+    ultrametric normed commutative ring structures on K[[X]], and (without
+    completeness) separated Huber topologies with continuous coefficients,
+    vanishing general terms, or convergent partial sums, as well as the
+    coefficientwise product topology on Q_p[[X]]. Establishes exact three-way
+    sharpness and the complete 16-case Boolean classification of Huber
+    uniformities on Q_p[[X]] (including an incomplete separated Tate uniformity
+    via a transcendence-basis weighted Gauss norm and the non-archimedean
+    spectral norm), and determines the subring boundary across Z_p[[X]],
+    Z_p<X>, Z_p[[X]][1/p], Q_p<X>, and Q_p<X, X^m / p> (m >= 1).
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.NT", "math.AC", "math.AG", "math.FA"]
+  msc2020: ["13J05", "14G22", "11S80", "12J25", "46S10"]
+
+sources:
+  - title: "Huber Topologies on Formal Power Series Rings over p-Adic and Valued Fields"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_436946.tex"
+    relationship: "other"
+    note: "Complete resolution of MathOverflow Question 436946 in both complete separated and non-complete regimes, including automatic continuity and impossibility over arbitrary nontrivially normed fields, completeness-free obstructions, the 16-case Boolean classification of Huber uniformities on Q_p[[X]], and the subring obstructions and complete Tate structures on Z_p[[X]][1/p], Q_p<X>, and Q_p<X, X^m / p>; formalized in Mathoverflow436946.lean with companion paper paper/mathoverflow_436946.{tex,pdf}."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Is the ring of power series with $p$-adic coefficients Huber?"
+    authors:
+      - "Noam Nissan"
+    type: "website"
+    location: "https://mathoverflow.net/questions/436946"
+    relationship: "background"
+    note: "Source MathOverflow Question 436946 (posted by Noam Nissan on December 20, 2022; edited December 24, 2022), asking whether Q_p[[t]] admits a Huber (f-adic) ring topology making Q_p -> Q_p[[t]] continuous and whether Z_p<t> can serve as a p-adic ring of definition."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete self-contained proof in Mathoverflow436946 of all twenty-five
+    exported theorems (with sixteen term-mode public definitions), covering
+    unit-adic localization, automatic Tate reduction, automatic continuity of
+    constant and higher coefficients, impossibility of complete separated Huber,
+    linearly adic, multivariate Huber, p-adic Huber, and complete ultrametric
+    normed ring structures, completeness-free obstructions and product-topology
+    non-Huberness, incomplete separated Tate and complete non-Hausdorff/(X)-adic/
+    discrete sharpness witnesses, the 16-case Boolean classification
+    hasHuberAxioms_iff, and the subring hierarchy across Z_p[[X]], Z_p<X>,
+    Z_p[[X]][1/p], Q_p<X>, and Q_p<X, X^m / p>.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 1 hour end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from MathOverflow Question 436946 (posed by Noam Nissan on December 20, 2022; edited December 24, 2022); formalized directly over seven Mathlib imports without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and verified independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents developed the automatic Tate reduction, geometric-series and nested-coset Baire automatic continuity proofs, weighted-Gauss and spectral-norm incomplete Tate construction, sixteen-case Boolean classification, and subring proofs, formalized Mathoverflow436946.lean, and prepared paper/mathoverflow_436946.tex."
+
+fidelity:
+  divergences: >-
+    Following Huber and Scholze-Weinstein (Berkeley Lectures on p-adic Geometry,
+    Section 2.2, pp. 9-10), the main disproof (no_complete_huber_topology_padic)
+    rules out complete separated Huber ring uniformities on Q_p[[X]] with
+    continuous PowerSeries.C; all non-complete, non-separated, and discontinuous-C
+    regimes are simultaneously classified in hasHuberAxioms_iff (with
+    PowerSeries.X denoting the indeterminate t).
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified with the Lean 4 kernel under -DwarningAsError=true and mathlibStandardSet, leanchecker, and the official Lean 4 comparator on Challenge.lean vs Solution.lean across all 25 exported theorems, depending only on [propext, Classical.choice, Quot.sound]."
+
+alignment:
+  namespace: "Mathoverflow436946"
+  statements:
+    - source: "Lemma 6.1(3)"
+      lean: "Mathoverflow436946.hasWeightedCoeffDecay_subring_closure"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "Weighted coefficient-decay subring closure in Q_p[[X]] for all m >= 0."
+    - source: "Proposition 2.2"
+      lean: "Mathoverflow436946.unit_adic_ringOfDefinition_localization"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "Principal (x)-adic ring-of-definition localization x^m * a in A_0."
+    - source: "Proposition 1.1 and Theorem 2.3"
+      lean: "Mathoverflow436946.huber_automatic_tate_reduction"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "Automatic principal Tate reduction over any nontrivially normed field without finite generation of the ideal of definition."
+    - source: "Proposition 1.1 and Corollary 2.4"
+      lean: "Mathoverflow436946.huber_isTateRing_of_continuous_C"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "Every Huber ring topology on Q_p[[X]] with continuous coefficient inclusion C is a Tate ring topology."
+    - source: "Theorem 1.2(1) and Proposition 3.6"
+      lean: "Mathoverflow436946.automatic_continuous_constantCoeff"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "Automatic continuity of constantCoeff for every complete separated linearly adic uniformity on K[[X]] with continuous C."
+    - source: "Theorem 1.2(1) and Proposition 3.6"
+      lean: "Mathoverflow436946.automatic_continuous_coeff"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "Automatic continuity of every coeff n for every complete separated linearly adic uniformity on K[[X]] with continuous C."
+    - source: "Theorem 1.2(3)"
+      lean: "Mathoverflow436946.no_complete_huber_topology_mvPowerSeries"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "No complete separated Huber uniformity with continuous C exists on MvPowerSeries sigma K for finite nonempty sigma and nontrivially normed K."
+    - source: "Theorem 1.2(2)"
+      lean: "Mathoverflow436946.no_complete_linearlyAdic_topology_valued"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "No complete separated linearly adic uniformity with continuous C exists on K[[X]] for nontrivially normed K."
+    - source: "Theorem 1.2(2)"
+      lean: "Mathoverflow436946.no_complete_huber_topology_valued"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "No complete separated Huber uniformity with continuous C exists on K[[X]] for nontrivially normed K."
+    - source: "Theorem 1.2(4)"
+      lean: "Mathoverflow436946.no_complete_huber_topology_padic"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "Main disproof for MathOverflow 436946: for every prime p, Q_p[[X]] admits no complete separated Huber ring uniformity making C continuous."
+    - source: "Theorem 1.2(5)"
+      lean: "Mathoverflow436946.no_complete_ultrametric_normedRing_powerSeries"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "No ring isomorphism from K[[X]] onto a complete ultrametric NormedCommRing makes the composite map from K continuous."
+    - source: "Theorem 1.3(1)"
+      lean: "Mathoverflow436946.no_huber_topology_continuous_coeff"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "No Huber topology on K[[X]] makes C and all coeff n simultaneously continuous."
+    - source: "Theorem 1.3(2)"
+      lean: "Mathoverflow436946.no_huber_topology_term_tendsto_zero"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "No Hausdorff Huber topology on K[[X]] with continuous C has C (coeff n f) * X^n -> 0 for all f."
+    - source: "Theorem 1.3(3)"
+      lean: "Mathoverflow436946.no_huber_topology_partialSum_tendsto"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "No Hausdorff Huber topology on K[[X]] with continuous C has convergent polynomial partial sums for all f."
+    - source: "Theorem 1.3(4)"
+      lean: "Mathoverflow436946.productTopology_properties_and_not_huber"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "Coefficientwise product uniformity on Q_p[[X]] is a complete separated topological ring with inducing C, nilpotent X, and convergent partial sums, yet is neither Huber nor linearly adic."
+    - source: "Theorem 1.4(1) and Theorem 5.3"
+      lean: "Mathoverflow436946.exists_incomplete_hausdorff_tate_huber_topology"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "Weighted-Gauss and spectral-norm construction of an incomplete separated Tate uniformity on Q_p[[X]] with inducing C and topologically nilpotent X."
+    - source: "Theorem 1.4(2) and Proposition 5.5"
+      lean: "Mathoverflow436946.nonHausdorffTopology_complete_tate_huber"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "Complete non-Hausdorff Tate uniformity on Q_p[[X]] pulled back from Q_p along constantCoeff."
+    - source: "Theorem 1.4(3) and Proposition 5.6(1)"
+      lean: "Mathoverflow436946.xAdicTopology_complete_hausdorff_huber"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "Complete separated non-Tate (X)-adic Huber uniformity on Q_p[[X]] with convergent partial sums and discontinuous C."
+    - source: "Theorem 1.4(3) and Proposition 5.6(2)"
+      lean: "Mathoverflow436946.discreteTopology_complete_hausdorff_huber"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "Complete separated non-Tate discrete Huber uniformity on Q_p[[X]] with non-nilpotent X and discontinuous C."
+    - source: "Theorem 1.5"
+      lean: "Mathoverflow436946.hasHuberAxioms_iff"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "Complete 16-case Boolean classification of Huber uniformities on Q_p[[X]] across completeness, separation, continuity of C, and nilpotence of X."
+    - source: "Theorem 1.6(1) and Proposition 6.2"
+      lean: "Mathoverflow436946.intPowerSeries_pXAdic_huber_and_obstruction"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "Complete separated non-Tate (p, X)-adic Huber structure on Z_p[[X]] and impossibility of extending it as an open ring of definition in Q_p[[X]]."
+    - source: "Theorem 1.6(2) and Proposition 6.3"
+      lean: "Mathoverflow436946.subring_of_bounded_not_pAdic_ringOfDefinition"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "No subring of Z_p[[X]][1/p] containing p (including Z_p<X> and Z_p[[X]]) can be an open principal (p)-adic ring of definition in Q_p[[X]]."
+    - source: "Theorem 1.6(3) and Lemma 6.4"
+      lean: "Mathoverflow436946.boundedPowerSeries_complete_tate_huber"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "Complete separated Tate structure on the coefficient-bounded subring Z_p[[X]][1/p] with inducing C and non-nilpotent X."
+    - source: "Theorem 1.6(3) and Lemma 6.4"
+      lean: "Mathoverflow436946.tatePowerSeries_complete_tate_huber"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "Complete separated Tate structure on the Tate power series subring Q_p<X> with inducing C and non-nilpotent X."
+    - source: "Theorem 1.6(4) and Lemma 6.4"
+      lean: "Mathoverflow436946.openDiscAffinoid_complete_tate_huber"
+      module: "Mathoverflow436946"
+      status: "proved"
+      note: "Complete separated Tate structure on each open-disc affinoid subring Q_p<X, X^m / p> (m >= 1) with nilpotent X, and properness of their union in Q_p[[X]]."

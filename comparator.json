@@ -1,0 +1,37 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow436946.hasWeightedCoeffDecay_subring_closure",
+    "Mathoverflow436946.unit_adic_ringOfDefinition_localization",
+    "Mathoverflow436946.huber_automatic_tate_reduction",
+    "Mathoverflow436946.huber_isTateRing_of_continuous_C",
+    "Mathoverflow436946.automatic_continuous_constantCoeff",
+    "Mathoverflow436946.automatic_continuous_coeff",
+    "Mathoverflow436946.no_complete_huber_topology_mvPowerSeries",
+    "Mathoverflow436946.no_complete_linearlyAdic_topology_valued",
+    "Mathoverflow436946.no_complete_huber_topology_valued",
+    "Mathoverflow436946.no_complete_huber_topology_padic",
+    "Mathoverflow436946.no_complete_ultrametric_normedRing_powerSeries",
+    "Mathoverflow436946.no_huber_topology_continuous_coeff",
+    "Mathoverflow436946.no_huber_topology_term_tendsto_zero",
+    "Mathoverflow436946.no_huber_topology_partialSum_tendsto",
+    "Mathoverflow436946.productTopology_properties_and_not_huber",
+    "Mathoverflow436946.exists_incomplete_hausdorff_tate_huber_topology",
+    "Mathoverflow436946.nonHausdorffTopology_complete_tate_huber",
+    "Mathoverflow436946.xAdicTopology_complete_hausdorff_huber",
+    "Mathoverflow436946.discreteTopology_complete_hausdorff_huber",
+    "Mathoverflow436946.hasHuberAxioms_iff",
+    "Mathoverflow436946.intPowerSeries_pXAdic_huber_and_obstruction",
+    "Mathoverflow436946.subring_of_bounded_not_pAdic_ringOfDefinition",
+    "Mathoverflow436946.boundedPowerSeries_complete_tate_huber",
+    "Mathoverflow436946.tatePowerSeries_complete_tate_huber",
+    "Mathoverflow436946.openDiscAffinoid_complete_tate_huber"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

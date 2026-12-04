@@ -1,0 +1,1514 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leandecl}[2]{\texttt{#1} (line~#2)}
+\newcommand{\Qp}{\mathbb{Q}_p}
+\newcommand{\Zp}{\mathbb{Z}_p}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\RR}{\mathbb{R}}
+\raggedbottom
+
+\title[Huber Topologies on Formal Power Series Rings]{Huber Topologies on Formal Power Series Rings\\over \texorpdfstring{$p$}{p}-Adic and Valued Fields}
+
+\author{Shubham Milind Phal}
+
+\subjclass[2020]{Primary 13J05, 14G22; Secondary 11S80, 12J25, 46S10.}
+\keywords{Huber ring, f-adic ring, Tate ring, formal power series, p-adic numbers, adic space, automatic continuity, Baire category, weighted Gauss norm, spectral norm}
+
+\begin{document}
+
+\begin{abstract}
+We resolve a problem posed on MathOverflow by Noam Nissan (Question 436946,
+December 20, 2022) asking whether the formal power series ring $\Qp[[t]]$ over
+the field $\Qp$ of $p$-adic numbers carries a Huber (or $f$-adic) ring
+topology for which the coefficient inclusion $\Qp \to \Qp[[t]]$ is continuous.
+Working under the standard convention of Huber and Scholze--Weinstein that
+complete Huber rings are complete and separated, we prove that for every
+nontrivially normed field $K$ (complete or not, archimedean or
+non-archimedean) and every finite nonempty index set $\sigma$, the
+multivariate formal power series ring $K[[t_\sigma]]$ admits no complete
+separated Huber ring uniformity making $K \to K[[t_\sigma]]$ continuous; in
+the univariate case $K[[t]]$, finite generation of the ideal of definition is
+also unnecessary, ruling out all complete separated linearly adic ring
+uniformities with continuous coefficient inclusion as well as every ring
+isomorphism from $K[[t]]$ onto a complete ultrametric normed commutative ring
+with continuous composite map from $K$. In particular, for every prime $p$,
+the ring $\Qp[[t]]$ admits no complete separated Huber ring uniformity with
+continuous inclusion $\Qp \to \Qp[[t]]$, and admits no (not necessarily
+complete) separated Huber topology with continuous coefficient maps, vanishing
+general terms, or convergent polynomial partial sums, while the
+coefficientwise product topology is a complete separated topological ring
+topology that is not linearly adic. Conversely, all three hypotheses
+(completeness, separation, and continuity of $\Qp \to \Qp[[t]]$) are
+individually indispensable: using a weighted Gauss norm on a transcendence
+basis of $\mathrm{Frac}(\Qp[[t]])/\Qp$ containing $t$ and the non-archimedean
+spectral norm on an algebraic closure of its completion, we construct a
+non-complete separated Tate topology on $\Qp[[t]]$ inducing the $p$-adic
+topology on $\Qp$ with topologically nilpotent $t$, and combine it with the
+constant-coefficient pullback, $t$-adic, and discrete topologies to obtain the
+complete sixteen-case Boolean classification of Huber uniformities on
+$\Qp[[t]]$. Finally, we establish the $(p, t)$-adic and principal $p$-adic
+ring-of-definition obstructions for $\Zp[[t]]$ and all subrings of
+$\Zp[[t]][1/p]$ (including $\Zp\langle t \rangle$) alongside complete
+separated Tate structures on $\Zp[[t]][1/p]$, $\Qp\langle t \rangle$, and the
+affinoid subrings $\Qp\langle t, t^m / p \rangle$ ($m \ge 1$). All results are
+formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The problem and topological conventions}\label{subsec:problem}
+A topological commutative ring $A$ is a \emph{Huber ring} (originally called
+an \emph{$f$-adic ring} by Huber~\cite{Huber1993,Huber1994,Huber1996}; see
+Scholze and Weinstein~\cite[Section~2.2, pp.~9--10]{ScholzeWeinstein2020} and
+Wedhorn~\cite[Proposition and Definition~6.1]{Wedhorn2019}) if it contains an
+open subring $A_0 \subseteq A$, called a \emph{ring of definition}, such that
+the subspace topology on $A_0$ is $I$-adic for some finitely generated ideal
+$I \subseteq A_0$, called an \emph{ideal of definition}: the powers
+$\{I^m : m \ge 0\}$ are open in $A_0$ and form a neighborhood basis of $0$ in
+$A_0$. A Huber ring $A$ is a \emph{Tate ring} if it moreover contains a
+\emph{pseudo-uniformizer}, that is, a topologically nilpotent unit
+$\pi \in A^\times$ satisfying $\pi^n \to 0$ as $n \to \infty$. Dropping finite
+generation of $I$, we call $A$ \emph{linearly adic} if it is a topological
+ring admitting an open subring $A_0$ whose subspace topology is $I$-adic for
+an arbitrary ideal $I \subseteq A_0$. Every topological ring carries a
+canonical additive-group uniformity generated by the entourages
+$\{(a, b) \in A \times A : b - a \in U\}$ for neighborhoods $U$ of $0$; in
+adic geometry, and as a standing convention
+in~\cite[Section~2.2, pp.~9--10]{ScholzeWeinstein2020} when forming the
+affinoid adic spectrum $\mathrm{Spa}(A, A^+)$ of a Huber pair $(A, A^+)$
+(compare~\cite[Section~2]{Huber1994} and~\cite[Section~7]{Wedhorn2019}), a
+\emph{complete} Huber ring means a Huber ring that is both Cauchy complete and
+Hausdorff (separated) for its additive uniformity.
+
+On December 20, 2022 (edited December 24, 2022), Noam Nissan posed
+MathOverflow Question~436946~\cite{Nissan2022}, asking whether for a prime $p$
+the formal power series ring $\Qp[[t]]$ over the field $\Qp$ of $p$-adic
+numbers carries a Huber ring topology (in the framework
+of~\cite{ScholzeWeinstein2020}) for which the coefficient inclusion
+\begin{equation}\label{eq:iota-C}
+\iota_C : \Qp \longrightarrow \Qp[[t]], \qquad
+c \longmapsto \sum_{n=0}^{\infty} c\,\delta_{n,0}\,t^n,
+\end{equation}
+is continuous when $\Qp$ carries its standard $p$-adic topology. Nissan noted
+that $\Zp[[t]]$ cannot sit inside $\Qp[[t]]$ as an open $(p, t)$-adic ring of
+definition because $p\Zp[[t]]$ is not $(p, t)$-adically open, asked whether
+the restricted integral series ring $\Zp\langle t \rangle \subset \Qp[[t]]$
+could serve as a $p$-adic ring of definition, and contrasted $\Qp[[t]]$ with
+the adic open unit disc relation $\mathrm{Spa}(\Qp) \times
+\mathrm{Spa}(\mathbb{Z}[[t]]) = \bigcup_{m \ge 1} \mathrm{Spa}(\Qp\langle t,
+t^m / p \rangle)$ in~\cite[p.~30]{ScholzeWeinstein2020}, as well as with the
+bounded series ring $\Zp[[t]][1/p]$ and the Tate algebra $\Qp\langle t \rangle$.
+
+The underlying tension in~\cite{Nissan2022} is between unbounded denominators
+in $\Qp[[t]]$ and boundedness of rings of definition in Tate rings. On the one
+hand, $\sum_{n=0}^{\infty} a_n t^n \in \Qp[[t]]$ allows arbitrary coefficient
+growth, whereas $\Zp[[t]][1/p]$ enforces $\sup_n |a_n|_p < \infty$,
+$\Qp\langle t \rangle$ enforces $|a_n|_p \to 0$, and
+$\Qp\langle t, t^m / p \rangle$ ($m \ge 1$) enforces
+$|a_n|_p\,p^{-n/m} \to 0$. On the other hand, whenever a Huber or linearly
+adic ring $A$ receives a continuous homomorphism from $\Qp$, some positive
+power $\pi = p^k$ lies in the ideal of definition $I \subseteq A_0$, making
+$A$ a Tate ring with neighborhood basis $\{\pi^m A_0 : m \ge 0\}$ and forcing
+$A = \bigcup_{m \ge 0} \pi^{-m} A_0$. This rules out continuous coefficient
+maps $\mathrm{coeff}_n : \Qp[[t]] \to \Qp$ by diagonalization, yet the Huber
+condition imposes no a priori link between the topology on $\Qp[[t]]$ and
+formal expansion in $t$: neither continuity of $\mathrm{coeff}_n$, nor
+convergence of partial sums, nor topological nilpotence of $t$ is assumed.
+
+We resolve~\cite{Nissan2022} across both complete and non-complete regimes:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item For \emph{complete separated} Huber rings (the standard affinoid regime
+of~\cite{Huber1994,ScholzeWeinstein2020,Wedhorn2019}), the answer is negative
+for every prime $p$, and more generally over every nontrivially normed field
+$K$ and every finite nonempty variable set $\sigma$ (Theorem~\ref{thm:main}),
+extending in one variable to all linearly adic uniformities and all complete
+ultrametric normed commutative rings. The core step proves automatic
+continuity of every coefficient functional $\mathrm{coeff}_\alpha :
+K[[t_\sigma]] \to K$ from completeness, separation, an open linearly adic
+subring, and continuity of $K \to K[[t_\sigma]]$. Without completeness, the
+answer remains negative under continuous coefficient maps, vanishing general
+terms, or convergent partial sums, and the coefficientwise product topology is
+not linearly adic (Theorem~\ref{thm:comp-free}).
+\item For \emph{non-complete} separated Huber topologies without expansion
+compatibility, a Tate topology exists on $\Qp[[t]]$ for every prime $p$
+(Theorem~\ref{thm:sharp}(1)), inducing the $p$-adic topology on $\Qp$ with
+topologically nilpotent $t$, constructed via a transcendence-basis weighted
+Gauss norm and the non-archimedean spectral norm. Together with explicit
+complete non-separated and complete separated non-Tate topologies, this yields
+the sixteen-case Boolean classification of Huber uniformities on $\Qp[[t]]$
+(Theorem~\ref{thm:boolean}). Theorem~\ref{thm:subrings} establishes the full
+subring boundary inside $\Qp[[t]]$.
+\end{enumerate}
+
+\subsection{Statement of main results}\label{subsec:results}
+A \emph{nontrivially normed field} is a field $K$ with a multiplicative norm
+$\|\cdot\| : K \to \RR_{\ge 0}$ satisfying $\|x\| = 0 \iff x = 0$, $\|1\| = 1$,
+$\|x + y\| \le \|x\| + \|y\|$, $\|xy\| = \|x\|\,\|y\|$, and
+$\sup_{x \in K} \|x\| > 1$ (equivalently, there exists $\varpi \in K^\times$
+with $0 < \|\varpi\| < 1$). Neither completeness of $K$ nor the ultrametric
+inequality on $K$ is assumed. For every prime $p$, $\Qp$ with the $p$-adic
+norm $|x|_p = p^{-v_p(x)}$ is nontrivially normed with $\varpi = p$ and
+$|p|_p = p^{-1}$.
+
+Our opening reduction requires neither completeness, nor separation, nor
+finite generation of the ideal of definition.
+
+\begin{proposition}[Automatic Tate reduction]\label{prop:intro-tate}
+Let $K$ be a nontrivially normed field, let $A$ be a commutative $K$-algebra
+with topological ring topology, and let $A_0 \subseteq A$ be an open subring
+whose subspace topology is $I$-adic for an ideal $I \subseteq A_0$. If the
+structure map $\iota : K \to A$ is continuous and $\varpi \in K$ satisfies
+$0 < \|\varpi\| < 1$, then there exists $k \ge 1$ such that
+$\pi := \iota(\varpi^k)$ lies in $A_0$ with $\pi \in I$ in $A_0$, the
+subgroups $\{\pi^m A_0 : m \ge 0\}$ are open and form a neighborhood basis of
+$0$ in $A$, the subspace topology on $A_0$ is the principal $(\pi)$-adic
+topology, every $a \in A$ obeys $\pi^m a \in A_0$ for some $m \ge 0$, and $A$
+is a Tate (hence Huber) ring. In particular, every Huber topology on
+$\Qp[[t]]$ with continuous $\iota_C : \Qp \to \Qp[[t]]$ is Tate.
+\end{proposition}
+
+\begin{theorem}[Automatic continuity and main impossibility]\label{thm:main}
+Let $K$ be any nontrivially normed field.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \emph{(Automatic continuity of coefficients.)} For every complete
+separated linearly adic additive-group uniformity on $K[[t]]$ with continuous
+$\iota_C : K \to K[[t]]$, both $\mathrm{coeff}_0 : K[[t]] \to K$ and every
+$\mathrm{coeff}_n : K[[t]] \to K$ ($n \ge 0$) are continuous.
+\item \emph{(Linearly adic and Huber impossibility.)} The ring $K[[t]]$ admits
+no complete separated linearly adic additive-group uniformity (and hence no
+complete separated Huber ring uniformity) with continuous
+$\iota_C : K \to K[[t]]$.
+\item \emph{(Multivariate Huber impossibility.)} For every finite nonempty
+index set $\sigma$, the ring $K[[t_\sigma]]$ admits no complete separated
+Huber ring uniformity making $K \to K[[t_\sigma]]$ continuous.
+\item \emph{(Negative resolution for $\Qp[[t]]$.)} For every prime $p$, the
+ring $\Qp[[t]]$ admits no complete separated Huber ring uniformity making
+$\iota_C : \Qp \to \Qp[[t]]$ continuous.
+\item \emph{(Ultrametric Banach-ring impossibility.)} For every complete
+ultrametric normed commutative ring $(B, \|\cdot\|_B)$ (without assuming
+$\|1_B\|_B = 1$) and every ring isomorphism
+$e : K[[t]] \xrightarrow{\sim} B$, the composite $e \circ \iota_C : K \to B$
+is not continuous.
+\end{enumerate}
+\end{theorem}
+
+For $f = \sum_{k=0}^{\infty} a_k t^k \in R[[t]]$ and $N \ge 0$, write
+$S_N(f) := \sum_{k=0}^{N-1} a_k t^k$ for the degree-$< N$ partial sum.
+
+\begin{theorem}[Completeness-free obstructions and product topology]\label{thm:comp-free}
+Let $K$ be any nontrivially normed field.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \emph{(Continuous coefficients.)} No Huber topology on $K[[t]]$ makes
+both $\iota_C : K \to K[[t]]$ and every $\mathrm{coeff}_n : K[[t]] \to K$
+($n \ge 0$) continuous.
+\item \emph{(Vanishing general terms.)} No Hausdorff Huber topology on
+$K[[t]]$ makes $\iota_C$ continuous and satisfies
+$\iota_C(\mathrm{coeff}_n(f))\,t^n \to 0$ as $n \to \infty$ for every
+$f \in K[[t]]$.
+\item \emph{(Convergent partial sums.)} No Hausdorff Huber topology on
+$K[[t]]$ makes $\iota_C$ continuous and satisfies $S_N(f) \to f$ as
+$N \to \infty$ for every $f \in K[[t]]$.
+\item \emph{(Coefficientwise product topology.)} For every prime $p$, the
+product uniformity on $\Qp[[t]] \cong \prod_{n=0}^{\infty} \Qp$ makes
+$\Qp[[t]]$ a complete separated topological ring and uniform additive group
+with topological embedding $\iota_C$, continuous maps $\mathrm{coeff}_n$,
+topologically nilpotent $t$, and $S_N(f) \to f$ for all $f \in \Qp[[t]]$, yet
+it is neither Huber nor linearly adic.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact three-way sharpness]\label{thm:sharp}
+Let $p$ be any prime.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \emph{(Dropping completeness.)} There exists an additive-group
+uniformity $u_{\mathrm{tr}}$ on $\Qp[[t]]$ making $\Qp[[t]]$ a separated Tate
+(hence Huber) ring such that $\iota_C : \Qp \to \Qp[[t]]$ is a topological
+embedding and $t$ is topologically nilpotent, whereas
+$(\Qp[[t]], u_{\mathrm{tr}})$ is not complete, not all maps $\mathrm{coeff}_n$
+are continuous, and not all sequences $S_N(f)$ converge to $f$.
+\item \emph{(Dropping separation.)} The pullback uniformity $u_{\mathrm{nh}}$
+of $\Qp$ along $\mathrm{coeff}_0 : \Qp[[t]] \to \Qp$ makes $\Qp[[t]]$ a
+complete non-Hausdorff Tate ring with open ring of definition
+$A_0^{\mathrm{cst}} := \{f \in \Qp[[t]] : |\mathrm{coeff}_0(f)|_p \le 1\}$ and
+principal ideal of definition $(p)$, topological embedding $\iota_C$, and
+topologically nilpotent $t$.
+\item \emph{(Dropping continuity of $\iota_C$.)} The $(t)$-adic topology on
+$\Qp[[t]]$ underlies a complete separated Huber uniformity $u_t$ with
+topologically nilpotent $t$ and $S_N(f) \to f$ for all $f \in \Qp[[t]]$, while
+$u_t$ is not Tate and $\iota_C$ is not continuous. The discrete uniformity
+$u_{\mathrm{disc}}$ on $\Qp[[t]]$ is a complete separated non-Tate Huber
+uniformity in which $t$ is not topologically nilpotent and $\iota_C$ is not
+continuous.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Complete sixteen-case Boolean classification]\label{thm:boolean}
+For a prime $p$ and a Boolean quadruple
+$(b_{\mathrm{comp}}, b_{\mathrm{sep}}, b_C, b_t) \in
+\{\mathrm{false}, \mathrm{true}\}^4$, write the predicate
+$\mathrm{HasHuberAxioms}_p(b_{\mathrm{comp}}, b_{\mathrm{sep}}, b_C, b_t)$
+for the existence of an additive-group uniformity $u$ on $\Qp[[t]]$ with
+Huber topology that is complete if $b_{\mathrm{comp}} = \mathrm{true}$,
+Hausdorff if $b_{\mathrm{sep}} = \mathrm{true}$, makes $\iota_C$ continuous if
+$b_C = \mathrm{true}$, and makes $t$ topologically nilpotent if
+$b_t = \mathrm{true}$. For every prime $p$,
+\begin{equation}\label{eq:boolean}
+\mathrm{HasHuberAxioms}_p(b_{\mathrm{comp}}, b_{\mathrm{sep}}, b_C, b_t)
+\iff \neg\bigl(b_{\mathrm{comp}} = \mathrm{true} \wedge
+b_{\mathrm{sep}} = \mathrm{true} \wedge b_C = \mathrm{true}\bigr).
+\end{equation}
+Thus $14$ of the $16$ regimes are realizable, and only
+$(\mathrm{true}, \mathrm{true}, \mathrm{true}, \mathrm{false})$ and
+$(\mathrm{true}, \mathrm{true}, \mathrm{true}, \mathrm{true})$ fail.
+\end{theorem}
+
+Inside $\Qp[[t]]$, writing $a_n := \mathrm{coeff}_n(f) \in \Qp$, define the
+intrinsic subring hierarchy
+\begin{align*}
+\Zp[[t]] &:= \{f : \forall n,\ |a_n|_p \le 1\}, &
+\Zp[[t]][1/p] &:= \{f : \exists B \ge 0,\ \forall n,\ |a_n|_p \le B\}, \\
+\Qp\langle t \rangle &:= \{f : \lim_{n \to \infty} |a_n|_p = 0\}, &
+\Zp\langle t \rangle &:= \Zp[[t]] \cap \Qp\langle t \rangle,
+\end{align*}
+and $\Qp\langle t, t^m / p \rangle :=
+\{f : \lim_{n \to \infty} |a_n|_p\,p^{-n/m} = 0\}$ for $m \ge 1$ (with the
+convention $p^{-n/0} = 1$ at $m = 0$, identifying $m = 0$ with
+$\Qp\langle t \rangle$), so that for every $m \ge 1$,
+\[
+\Zp\langle t \rangle \subset \Zp[[t]] \subsetneq \Zp[[t]][1/p] \subsetneq
+\Qp\langle t, t^m / p \rangle \subsetneq \Qp[[t]], \qquad
+\Qp\langle t \rangle \subsetneq \Zp[[t]][1/p].
+\]
+
+\begin{theorem}[Subring obstructions and complete Huber subrings]\label{thm:subrings}
+Let $p$ be any prime.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \emph{(Integral power series $\Zp[[t]]$.)} The $(p, t)$-adic topology on
+$\Zp[[t]]$ underlies a complete separated non-Tate Huber uniformity, yet
+$\Qp[[t]]$ admits no topological ring topology in which $\Zp[[t]]$ is an open
+ring of definition with induced $(p, t)$-adic topology.
+\item \emph{(Principal $p$-adic obstruction.)} Both $\Zp\langle t \rangle$ and
+$\Zp[[t]]$ lie in $\Zp[[t]][1/p]$, and no subring
+$A_0 \subseteq \Zp[[t]][1/p]$ containing $p$ can be an open ring of definition
+with principal ideal of definition $(p)$ for any topological ring topology on
+$\Qp[[t]]$.
+\item \emph{(Bounded and Tate power series.)} We have
+$\Qp\langle t \rangle \subsetneq \Zp[[t]][1/p] \subsetneq \Qp[[t]]$. Under
+$\|f\|_\infty := \sup_{n \ge 0} |a_n|_p$, both $\Zp[[t]][1/p]$ (with open
+$p$-adic ring of definition $\Zp[[t]]$) and $\Qp\langle t \rangle$ (with open
+$p$-adic ring of definition $\Zp\langle t \rangle$) are complete separated
+Tate rings with topological embedding $\iota_C$ and non-topologically-nilpotent
+$t$.
+\item \emph{(Open-disc affinoid exhaustion.)} For every $m \ge 1$,
+$\Qp\langle t, t^m / p \rangle$ is a subring of $\Qp[[t]]$ containing
+$\Zp[[t]]$, $\Zp[[t]][1/p]$, $\Qp\langle t \rangle$, and $p^{-1} t^m$; under
+$\|f\|_m := \sup_{n \ge 0} |a_n|_p\,p^{-n/m}$ it is a complete separated Tate
+ring (with open $p$-adic unit-ball ring of definition) with topological
+embedding $\iota_C$ and topologically nilpotent $t$, while
+$f_{\mathrm{esc}} := \sum_{n=0}^{\infty} p^{-n} t^n$ lies outside
+$\Qp\langle t, t^m / p \rangle$ for every $m \ge 1$, so
+$\bigcup_{m \ge 1} \Qp\langle t, t^m / p \rangle \subsetneq \Qp[[t]]$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Prior art and relation to existing work}\label{subsec:prior}
+MathOverflow Question~436946~\cite{Nissan2022} has remained unanswered since
+December 2022. Two comments on~\cite{Nissan2022} noted boundary cases:
+R.~van Dobben de Bruyn mentioned the $t$-adic valuation on $\Qp[[t]]$ (whose
+restriction to $\Qp$ is trivial, motivating continuity of $\iota_C$; compare
+Theorem~\ref{thm:sharp}(3)), and TY~Mathers noted that an open principal
+$(x)$-adic ring of definition $A_0 \subseteq A$ with $x \in A^\times$ forces
+$A = A_0[x^{-1}]$, excluding $\Zp\langle t \rangle$ with the $p$-adic topology
+(Proposition~\ref{prop:unit-loc} and Theorem~\ref{thm:subrings}(2)).
+
+Three related lines of literature frame our results:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \emph{Huber rings and $p$-adic functional analysis.} The theory of Huber
+and Tate rings and adic spectra was developed by
+Huber~\cite{Huber1993,Huber1994,Huber1996} and presented by Scholze and
+Weinstein~\cite[Section~2.2]{ScholzeWeinstein2020} and
+Wedhorn~\cite[Sections~6--7]{Wedhorn2019}, with Lean formalization of adic and
+Tate rings initiated by Buzzard, Commelin, and Massot~\cite{Buzzard2020}.
+Classical non-archimedean texts such as Bosch, G\"untzer, and
+Remmert~\cite{BGR1984} and Schneider~\cite{Schneider2002} treat the Tate
+algebras $K\langle t_1, \ldots, t_d \rangle$, bounded power series
+$\mathcal{O}_K[[t]][1/\varpi]$, the open-disc affinoid exhaustion
+$\bigcup_{m \ge 1} \mathrm{Spa}(K\langle t, t^m / \varpi \rangle)$, and
+$\Qp[[t]]$ as a non-archimedean Fr\'echet space (Theorem~\ref{thm:comp-free}(4)),
+without addressing arbitrary complete separated Huber, linearly adic, or
+ultrametric Banach-ring structures on $K[[t]]$ or incomplete separated Tate
+topologies on $\Qp[[t]]$. Theorem~\ref{thm:main} works directly with the
+subgroup filtration $\{\pi^m A_0 : m \ge 0\}$ without assuming normability or
+completeness of $K$, and treats complete ultrametric normed rings separately in
+Theorem~\ref{thm:main}(5).
+\item \emph{Archimedean automatic continuity.} Over $\RR$ and $\mathbb{C}$,
+theorems of Loy~\cite{Loy1969,Loy1970,Loy1971,Loy1974} and
+Allan~\cite{Allan1972}, surveyed in Dales~\cite[Chapter~5]{Dales2000}, show
+uniqueness of the Fr\'echet topology on $\mathbb{C}[[t]]$, non-existence of
+complex Banach-algebra norms on $\mathbb{C}[[t]]$, and criteria for embedding
+$\mathbb{C}[[t]]$ into larger Banach algebras~\cite{Allan1972}, using
+archimedean spectral theory, Gelfand--Mazur arguments, and Banach--Schauder
+theory over complete fields.
+\item \emph{Non-archimedean automatic continuity.}
+Schikhof~\cite{Schikhof1984} proved uniqueness of the Banach-algebra topology
+for non-archimedean Banach algebras over complete nontrivially valued fields
+whose codimension-$1$ maximal ideals separate points. Here we work directly on
+linearly adic filtrations $\{\pi^m A_0 : m \ge 0\}$ over arbitrary (possibly
+incomplete, archimedean or non-archimedean) nontrivially normed fields $K$
+without scalar-norm compatibility, via geometric-series inversion in
+$1 - \pi A_0$ and a nested-coset Baire openness proposition, and pair this
+with the weighted-Gauss and spectral-norm converse (Theorem~\ref{thm:sharp}(1)),
+which has no complex counterpart because of Gelfand--Mazur.
+\end{enumerate}
+
+\subsection{Proof outline and organization}\label{subsec:outline}
+In Section~\ref{sec:tate}, continuity of $\iota : K \to A$ at $0$ pushes some
+power $\pi = \iota(\varpi^k) \in A^\times$ into $I \subseteq A_0$, making
+$\{\pi^m A_0\}_{m \ge 0}$ an open neighborhood basis of $0$, forcing
+$A = \bigcup_{m \ge 0} \pi^{-m} A_0$, and upgrading $A$ to a Tate ring without
+assuming $I$ finitely generated. In Section~\ref{sec:main}, completeness and
+separation yield convergence of $\sum_{n \ge 0} \pi^n y_n$ in $A_0$ and
+invertibility of $1 - \pi y$ ($y \in A_0$), bounding every local augmentation
+$\varepsilon : A \to K$ on $A_0$ and hence proving continuity of
+$\mathrm{coeff}_0$; a nested-coset Baire lemma and telescoping Cauchy
+iteration on $\mathfrak{m} = \ker(\mathrm{coeff}_0)$ then produce $s \ge 0$
+with $\pi^s A_0 \cap \mathfrak{m} \subseteq \sum_{i \in \sigma} t_i A_0$,
+giving continuity of all $\mathrm{coeff}_\alpha$ by induction on $|\alpha|$
+and contradicting a diagonal power series, while the operator unit ball
+$B_0 = \{b \in B : \forall x,\ \|bx\|_B \le \|x\|_B\}$ reduces
+Theorem~\ref{thm:main}(5) to Theorem~\ref{thm:main}(2).
+Section~\ref{sec:comp-free} proves the completeness-free obstructions and
+product-topology properties (Theorem~\ref{thm:comp-free}). In
+Section~\ref{sec:sharp}, extending $\{t\}$ to a transcendence basis $S$ of
+$\mathrm{Frac}(\Qp[[t]])/\Qp$, proving strict multiplicativity of the weighted
+Gauss norm $\|g\|_w = \max_{\alpha} |g_\alpha|_p\,p^{-\alpha(t)}$ on $\Qp[S]$
+via a lexicographic well-order on multi-indices, passing to the completion
+$\widehat{F}$ of $\mathrm{Frac}(\Qp[S])$, and pulling back the spectral norm
+from $\overline{\widehat{F}}$ yields an ultrametric $\Qp$-algebra norm $\nu$
+on $\Qp[[t]]$ with $\nu(\iota_C(c)) = |c|_p$ and $\nu(t) = p^{-1}$; its
+uniformity $u_{\mathrm{tr}}$ is a separated Tate uniformity that cannot be
+complete (by Theorem~\ref{thm:main}(4); compare Remark~\ref{rem:lacunary} for
+the non-convergent partial sums of any transcendental series in $t\Zp[[t]]$
+placed in $S$), and combining $u_{\mathrm{tr}}$ with $u_{\mathrm{nh}}$, $u_t$,
+and $u_{\mathrm{disc}}$ proves Theorems~\ref{thm:sharp} and~\ref{thm:boolean}
+(Table~\ref{tab:boolean}). Section~\ref{sec:subrings} proves
+Theorem~\ref{thm:subrings} (Table~\ref{tab:subrings}), and
+Section~\ref{sec:lean} indexes all $41$ exported declarations in
+\texttt{Mathoverflow436946.lean} (Table~\ref{tab:decls}).
+
+\section{Unit-Adic Localization and Automatic Tate Reduction}\label{sec:tate}
+
+Let $A$ be a commutative ring with topology $\tau$, let $A_0 \subseteq A$ be a
+subring with inclusion $j : A_0 \hookrightarrow A$, and write
+$\mathcal{N}_A(0)$ for the neighborhood filter of $0$. We call $(A_0, I)$ an
+\emph{open adic pair} in $A$ (\texttt{IsRingOfDefinitionWithIdeal}) if
+$(A, \tau)$ is a topological ring, $A_0$ is open in $A$, and the induced
+topology $\tau|_{A_0}$ is $I$-adic for the ideal $I \subseteq A_0$. Thus $A$
+is Huber (\texttt{IsHuberRing}) if and only if it admits an open adic pair
+$(A_0, I)$ with $I$ finitely generated, and linearly adic
+(\texttt{IsLinearlyAdicRing}) if and only if it admits an open adic pair
+$(A_0, I)$ with arbitrary $I$. For $\pi \in A$ and $m \ge 0$, set
+\[
+S_m(A_0, \pi) := \pi^m A_0 = \{a \in A : \exists y \in A_0,\ a = \pi^m y\}.
+\]
+Then $S_0(A_0, \pi) = A_0$, each $S_m(A_0, \pi)$ contains $0$ and $\pi^m$ and
+is an $A_0$-submodule of $A$, and $\pi \in A_0$ implies
+$S_{m_2}(A_0, \pi) \subseteq S_{m_1}(A_0, \pi)$ for $m_1 \le m_2$. For a
+principal ideal $J = (x) \subseteq A_0$, $J^m = (x^m)$ and
+$j(J^m) = S_m(A_0, x)$ for all $m \ge 0$.
+
+\begin{lemma}[Ambient neighborhood-basis criterion]\label{lem:ambient}
+Let $(A, \tau)$ be a topological commutative ring, $A_0 \subseteq A$ a
+subring, and $I \subseteq A_0$ an ideal.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item If $(A_0, I)$ is an open adic pair in $A$, then $j(I^m)$ is open in $A$
+for every $m \ge 0$, and every $U \in \mathcal{N}_A(0)$ contains $j(I^m)$ for
+some $m \ge 0$.
+\item Conversely, if $j(I^m)$ is open in $A$ for every $m \ge 0$ and cofinal
+in $\mathcal{N}_A(0)$, then $(A_0, I)$ is an open adic pair in $A$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), fix $m \ge 0$. Openness of $I^m$ in $\tau|_{A_0}$ gives an open set
+$W \subseteq A$ with $I^m = j^{-1}(W)$, whence $j(I^m) = W \cap A_0$ is open
+in $A$. For any $U \in \mathcal{N}_A(0)$, we have
+$j^{-1}(U) \in \mathcal{N}_{A_0}(0)$, so $I^m \subseteq j^{-1}(U)$ and thus
+$j(I^m) \subseteq U$ for some $m \ge 0$. For (2), $A_0 = j(I^0)$ is open in
+$A$, $I^m = j^{-1}(j(I^m))$ is open in $\tau|_{A_0}$ by injectivity of $j$,
+and any $V \in \mathcal{N}_{A_0}(0)$ equals $j^{-1}(W)$ for some
+$W \in \mathcal{N}_A(0)$, so $j(I^m) \subseteq W$ gives $I^m \subseteq V$.
+\end{proof}
+
+\begin{proposition}[Unit-adic localization]\label{prop:unit-loc}
+If $(A_0, (x))$ is an open adic pair in a commutative ring $A$ with
+$x \in A_0$, then for every $a \in A$ there exists $m \ge 0$ with
+$x^m a \in A_0$. In particular, if $x \in A^\times$, then
+$A = A_0[x^{-1}] = \bigcup_{m \ge 0} x^{-m} A_0$.
+\end{proposition}
+
+\begin{proof}
+Fix $a \in A$. Right multiplication $\rho_a(r) = r a$ is continuous with
+$\rho_a(0) = 0$, and $A_0 \in \mathcal{N}_A(0)$, so
+$\rho_a^{-1}(A_0) \in \mathcal{N}_A(0)$. Lemma~\ref{lem:ambient}(1) provides
+$m \ge 0$ with $S_m(A_0, x) = j((x)^m) \subseteq \rho_a^{-1}(A_0)$. Since
+$x^m \in S_m(A_0, x)$, we obtain $x^m a \in A_0$, and when $x \in A^\times$ we
+write $a = (x^{-1})^m (x^m a)$.
+\end{proof}
+
+We now establish Proposition~\ref{prop:intro-tate}, supplying the general
+reduction for any nontrivially normed field $K$ and its specialization to
+$\Qp[[t]]$ (Table~\ref{tab:decls}).
+
+\begin{theorem}[Automatic Tate reduction]\label{thm:tate-red}
+Let $K$ be a nontrivially normed field, $A$ a commutative $K$-algebra with
+continuous structure map $\iota : K \to A$, and $(A_0, I)$ an open adic pair
+in $A$ (with $I$ not assumed finitely generated). For every $\varpi \in K$
+with $0 < \|\varpi\| < 1$, there exists $k \ge 1$ such that
+$\pi := \iota(\varpi^k)$ satisfies:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $\pi \in A_0$ and, viewed as an element of $A_0$, $\pi \in I$;
+\item $\pi^m A_0 = S_m(A_0, \pi)$ is open in $A$ for every $m \ge 0$;
+\item for every $U \in \mathcal{N}_A(0)$ there exists $m \ge 0$ with
+$\pi^m A_0 \subseteq U$;
+\item $(A_0, (\pi))$ is an open adic pair in $A$ with principal (hence
+finitely generated) ideal $(\pi)$;
+\item for every $a \in A$ there exists $m \ge 0$ with $\pi^m a \in A_0$;
+\item $A$ is a Tate ring with pseudo-uniformizer $\pi \in A^\times$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:ambient}(1), $j(I) = j(I^1)$ is an open neighborhood of $0$
+in $A$. Continuity of $\iota$ at $0$ gives $\varepsilon > 0$ such that
+$\|z\| < \varepsilon$ implies $\iota(z) \in j(I)$. Since
+$0 < \|\varpi\| < 1$, we have $\|\varpi\|^n \to 0$, so choosing $N \ge 0$ with
+$\|\varpi\|^n < \varepsilon$ for all $n \ge N$ and setting $k := N + 1 \ge 1$
+and $\pi := \iota(\varpi^k)$ yields $\|\varpi^k\| = \|\varpi\|^k < \varepsilon$,
+hence $\pi \in j(I)$, proving (1).
+
+Because $\varpi \ne 0$, $\pi$ is a unit in $A$ with inverse
+$\pi^{-1} = \iota(\varpi^{-k})$. For each $m \ge 0$, $\pi^m A_0$ is the
+preimage of the open set $A_0$ under the continuous map
+$a \mapsto (\pi^{-1})^m a$, proving (2). For (3), given
+$U \in \mathcal{N}_A(0)$, Lemma~\ref{lem:ambient}(1) provides $m \ge 0$ with
+$j(I^m) \subseteq U$; since $\pi \in I$ in $A_0$, every $a = \pi^m y$ with
+$y \in A_0$ lies in $j(I^m) \subseteq U$. For (4), writing $x_0 := \pi \in A_0$
+gives $j((x_0)^m) = \pi^m A_0$, so (2), (3), and Lemma~\ref{lem:ambient}(2)
+show that $(A_0, (x_0))$ is an open adic pair with finitely generated
+principal ideal $(x_0)$. Claim (5) follows from Proposition~\ref{prop:unit-loc}.
+For (6), given $U \in \mathcal{N}_A(0)$, choose $m \ge 0$ with
+$\pi^m A_0 \subseteq U$ by (3); then $\pi^n \in \pi^n A_0 \subseteq
+\pi^m A_0 \subseteq U$ for all $n \ge m$, so $\pi^n \to 0$ and $A$ is Tate.
+\end{proof}
+
+\begin{corollary}[Automatic Tate property on \texorpdfstring{$\Qp[[t]]$}{Qp[[t]]}]\label{cor:padic-tate}
+For every prime $p$, every Huber ring topology on $\Qp[[t]]$ with continuous
+$\iota_C : \Qp \to \Qp[[t]]$ is a Tate ring topology.
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{thm:tate-red} with $K = \Qp$, $A = \Qp[[t]]$, and
+$\varpi = p$, using $|p|_p = p^{-1} \in (0, 1)$.
+\end{proof}
+
+\section{Automatic Continuity and Main Impossibility Theorems}\label{sec:main}
+
+Throughout this section, let $A$ be a commutative ring with an additive-group
+uniformity $u$, a subring $A_0 \subseteq A$, and an element $\pi \in A_0$ such
+that the subgroups $S_m := \pi^m A_0$ ($m \ge 0$) are open and form a
+neighborhood basis of $0$ in $A$. Note that every nontrivially normed field
+$K$ admits $\varpi \in K$ with $0 < \|\varpi\| < 1$ by inverting any
+$x \in K$ with $\|x\| > 1$.
+
+\subsection{Completeness, closedness, and geometric-series unit inversion}\label{subsec:geom}
+
+\begin{lemma}[Subgroup Cauchy series and unit inversion]\label{lem:series}
+Assume $(A, u)$ is a complete uniform additive group, $A_0 \subseteq A$ is a
+subring, $\pi \in A_0$, and $\{S_m\}_{m \ge 0}$ are open and form a
+neighborhood basis of $0$ in $A$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item Every sequence $(x_n)_{n \ge 0}$ in $A$ such that for each $m \ge 0$
+there exists $N_m$ with $x_q - x_p \in S_m$ for all $q, p \ge N_m$ converges
+in $A$.
+\item Every subgroup $S_m$ ($m \ge 0$) is closed in $A$.
+\item If $A$ is a topological ring, then for every sequence $(y_n)_{n \ge 0}$
+in $A_0$ the partial sums $s_N := \sum_{n=0}^{N-1} \pi^n y_n$ converge to some
+$s \in A_0$ satisfying $s - s_N \in S_N$ for all $N \ge 0$.
+\item If moreover $A$ is a Hausdorff topological ring, then $1 - \pi y \in
+A^\times$ for every $y \in A_0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), the entourages of $u$ are generated by $\{(a, b) : b - a \in U\}$ for
+$U \in \mathcal{N}_A(0)$; choosing $S_m \subseteq U$ shows that $(x_n)$ is
+Cauchy and hence convergent. For (2), every $a \notin S_m$ has open
+neighborhood $a + S_m$ disjoint from $S_m$. For (3), induction on $k \ge 0$
+gives $s_{q+k} - s_q = \sum_{j=0}^{k-1} \pi^{q+j} y_{q+j} \in S_q$ since
+$S_{q+j} \subseteq S_q$, so $s_{q'} - s_q \in S_m$ for all $q', q \ge m$; by
+(1), $s_N \to s$ for some $s \in A$, and since $n \mapsto s_{N+n} - s_N$ lies
+in the closed set $S_N$ we obtain $s - s_N \in S_N$ and in particular
+$s = s - s_0 \in A_0$. For (4), applying (3) to $y_n := y^n \in A_0$ yields
+$s \in A_0$ with $s_N = \sum_{n=0}^{N-1} (\pi y)^n \to s$. Then
+$(1 - \pi y) s_N = 1 - (\pi y)^N$ converges both to $(1 - \pi y) s$ and (since
+$(\pi y)^N \in S_N$ gives $(\pi y)^N \to 0$) to $1$; by Hausdorff uniqueness
+of limits, $(1 - \pi y) s = 1$, so $1 - \pi y \in A^\times$.
+\end{proof}
+
+\subsection{Automatic continuity of augmentations}\label{subsec:aug}
+
+\begin{proposition}[Automatic continuity of local augmentations]\label{prop:aug}
+Let $K$ be a nontrivially normed field, $A$ a commutative $K$-algebra with
+continuous structure map $\iota : K \to A$, and $u$ a complete separated
+additive-group uniformity making $A$ a topological ring. Suppose
+$A_0 \subseteq A$ is a subring, $\varpi \in K$ obeys $0 < \|\varpi\| < 1$,
+$k \ge 1$, and $\pi := \iota(\varpi^k) \in A_0$ is such that
+$\{S_m = \pi^m A_0\}_{m \ge 0}$ are open and form a neighborhood basis of $0$.
+If $\varepsilon : A \to K$ is a ring homomorphism with
+$\varepsilon(\iota(c)) = c$ for all $c \in K$ and
+$\ker(\varepsilon) \cap A^\times = \emptyset$, then there exists $B > 0$ such
+that $\|\varepsilon(y)\| \le B$ for all $y \in A_0$,
+$\|\varepsilon(a)\| \le B \|\varpi\|^{km}$ for all $m \ge 0$ and $a \in S_m$,
+$\varepsilon : A \to K$ is continuous, and $\ker(\varepsilon)$ is closed in
+$A$.
+\end{proposition}
+
+\begin{proof}
+Put $r := \|\varpi\| \in (0, 1)$, so $r^k \in (0, 1)$. Continuity of $\iota$
+at $0$ and openness of $A_0$ yield $\delta > 0$ such that $\|z\| < \delta$
+implies $\iota(z) \in A_0$. Pick $M \ge 1$ with $r^{kM} < \delta$ and set
+$B := r^{-k(M+1)} > 0$. If $y \in A_0$ had $\|\varepsilon(y)\| > B$, then
+$c := \varepsilon(y) \in K^\times$ would satisfy
+\[
+\|\varpi^{-k} c^{-1}\| = r^{-k} \|c\|^{-1} < r^{-k} r^{k(M+1)} = r^{kM} < \delta,
+\]
+so $w := \iota(\varpi^{-k} c^{-1}) \in A_0$, $w y \in A_0$, and
+$\pi(w y) = \iota(\varpi^k)\,\iota(\varpi^{-k} c^{-1})\,y = \iota(c^{-1})\,y$.
+By Lemma~\ref{lem:series}(4), $1 - \iota(c^{-1}) y \in A^\times$, whereas
+$\varepsilon(1 - \iota(c^{-1}) y) = 1 - c^{-1} c = 0$, contradicting
+$\ker(\varepsilon) \cap A^\times = \emptyset$. Thus
+$\|\varepsilon(y)\| \le B$ for all $y \in A_0$, and for $a = \pi^m y \in S_m$
+we have $\varepsilon(a) = \varpi^{km} \varepsilon(y)$ and
+$\|\varepsilon(a)\| \le B (r^k)^m$. Since $B (r^k)^m \to 0$ as $m \to \infty$,
+for every $\eta > 0$ some open neighborhood $S_m$ of $0$ maps into
+$\{z \in K : \|z\| < \eta\}$, so the additive map $\varepsilon$ is continuous
+at $0$ and hence everywhere, and $\ker(\varepsilon) = \varepsilon^{-1}(\{0\})$
+is closed.
+\end{proof}
+
+\begin{remark}\label{rem:aug}
+Choosing $M \ge 1$ with $r^{kM} < \delta$ avoids assuming either that $K$ is
+non-archimedean or that $\{z \in K : \|z\| \le 1\}$ maps into $A_0$; only
+continuity of $\iota$ at $0$ is needed.
+\end{remark}
+
+\subsection{Nested-coset Baire category and open finite decompositions}\label{subsec:baire}
+
+\begin{lemma}[Nested-coset Baire category principle]\label{lem:baire}
+Let $(A, u)$ be a complete uniform additive group, $A_0 \subseteq A$ a
+subring, and $\pi \in A_0$ such that $\{S_m = \pi^m A_0\}_{m \ge 0}$ are open
+and form a neighborhood basis of $0$ in $A$. If $H \subseteq A$ is closed and
+nonempty and $H \subseteq \bigcup_{r=0}^{\infty} E_r$, then there exist
+$r \ge 0$, $h_0 \in H$, and $m \ge 0$ with
+$(h_0 + S_m) \cap H \subseteq \overline{E_r \cap H}$.
+\end{lemma}
+
+\begin{proof}
+Set $F_r := \overline{E_r \cap H}$ and assume for contradiction that for all
+$r \ge 0$, $h \in H$, and $m \ge 0$ there exists
+$h' \in (h + S_m) \cap (H \setminus F_r)$. Fix $x_{\mathrm{init}} \in H$ and
+define $(h_n, m_n) \in H \times \NN$ recursively: for $n = 0$, pick
+$h_0 \in H \setminus F_0$, choose $d_0 \ge 0$ with
+$h_0 + S_{d_0} \subseteq A \setminus F_0$, and set $m_0 := \max(d_0, 1)$; for
+$n + 1$, pick $h_{n+1} \in (h_n + S_{m_n}) \cap (H \setminus F_{n+1})$, choose
+$d_{n+1} \ge 0$ with $h_{n+1} + S_{d_{n+1}} \subseteq A \setminus F_{n+1}$,
+and set $m_{n+1} := \max(d_{n+1}, m_n + 1)$. Then $m_0 < m_1 < \dots$ (so
+$m_n \ge n$), $h_{n+1} - h_n \in S_{m_n}$, and
+$(h_n + S_{m_n}) \cap F_n = \emptyset$ for all $n$. By induction on $k \ge 0$,
+$h_{n+k} - h_n \in S_{m_n}$ for all $n, k \ge 0$, so $h_q - h_{q'} \in S_m$
+for all $q, q' \ge m$. Lemma~\ref{lem:series}(1) yields $h_* \in A$ with
+$h_n \to h_*$; closedness of $H$ gives $h_* \in H$, and for every $r \ge 0$
+closedness of $S_{m_r}$ (Lemma~\ref{lem:series}(2)) gives
+$h_* - h_r \in S_{m_r}$ and thus $h_* \notin F_r$, contradicting
+$h_* \in H \subseteq \bigcup_{r=0}^{\infty} (E_r \cap H) \subseteq
+\bigcup_{r=0}^{\infty} F_r$.
+\end{proof}
+
+\begin{proposition}[Open finite decomposition on closed subgroups]\label{prop:open-decomp}
+Let $(A, u)$ be a complete separated uniform additive group making $A$ a
+topological ring, $A_0 \subseteq A$ a subring, and $\pi \in A_0 \cap A^\times$
+a unit such that $\{S_m = \pi^m A_0\}_{m \ge 0}$ are open and form a
+neighborhood basis of $0$. Let $I_{\mathrm{fin}}$ be a finite set,
+$(e_i)_{i \in I_{\mathrm{fin}}}$ a family in $A$, and $H \subseteq A$ a closed
+additive subgroup such that $\pi^{-1} H \subseteq H$, the map
+$\Phi(g) := \sum_{i \in I_{\mathrm{fin}}} e_i g_i$ maps $A^{I_{\mathrm{fin}}}$
+onto $H$, and for every $a \in A$ there exists $r \ge 0$ with
+$\pi^r a \in A_0$. Then there exists $s \ge 0$ such that every
+$h \in S_s \cap H$ has the form $h = \sum_{i \in I_{\mathrm{fin}}} e_i y_i$
+with $y_i \in A_0$ for all $i \in I_{\mathrm{fin}}$.
+\end{proposition}
+
+\begin{proof}
+Set $W_m := \Phi(S_m^{I_{\mathrm{fin}}}) \subseteq H$ for $m \ge 0$ and
+$E_r := \{h \in H : \pi^r h \in W_0\}$ for $r \ge 0$. For any $h = \Phi(g) \in
+H$, pick $r_i \ge 0$ with $\pi^{r_i} g_i \in A_0$ and set
+$r := \max_{i \in I_{\mathrm{fin}}} r_i$ (or $0$ if $I_{\mathrm{fin}}$ is
+empty); then $\pi^r g_i \in A_0$ for all $i$, so $\pi^r h \in W_0$ and
+$H = \bigcup_{r=0}^{\infty} E_r$. Since $0 \in H$, Lemma~\ref{lem:baire} gives
+$r_0 \ge 0$, $h_0 \in H$, and $m_0 \ge 0$ with
+$(h_0 + S_{m_0}) \cap H \subseteq \overline{E_{r_0}}$. For every
+$z \in S_{m_0} \cap H$, both $h_0 + z$ and $h_0$ lie in $\overline{E_{r_0}}$;
+as $E_{r_0}$ is closed under subtraction and subtraction is continuous,
+$z = (h_0 + z) - h_0 \in \overline{E_{r_0}}$.
+
+Set $s := r_0 + m_0$. For any $k \ge 0$ and $x \in S_{s+k} \cap H$, writing
+$x = \pi^{r_0 + m_0 + k} a$ with $a \in A_0$ gives
+$z := (\pi^{-1})^{r_0 + k} x = \pi^{m_0} a \in S_{m_0} \cap H \subseteq
+\overline{E_{r_0}}$. Continuous left multiplication by $\pi^{r_0 + k}$ maps
+$E_{r_0}$ into $W_k$ (sending $w$ with $\pi^{r_0} w = \sum_i e_i y_i$ to
+$\sum_i e_i (\pi^k y_i)$) and hence $\overline{E_{r_0}}$ into
+$\overline{W_k}$, so $x = \pi^{r_0 + k} z \in \overline{W_k}$. Intersecting
+$W_k$ with the open neighborhood $x + S_{s+k+1}$ yields
+$y \in A_0^{I_{\mathrm{fin}}}$ with
+$x - \sum_i e_i \pi^k y_i \in S_{s+k+1} \cap H$.
+
+Given $h \in S_s \cap H$, iterating this step yields remainders
+$h_k \in S_{s+k} \cap H$ ($h_0 = h$) and tuples
+$y^{(k)} \in A_0^{I_{\mathrm{fin}}}$ with
+$h_{k+1} = h_k - \sum_{i \in I_{\mathrm{fin}}} e_i \pi^k y^{(k)}_i$ for all
+$k \ge 0$. By Lemma~\ref{lem:series}(3), for each $i \in I_{\mathrm{fin}}$ the
+partial sums $s_{i,N} := \sum_{k=0}^{N-1} \pi^k y^{(k)}_i$ converge to some
+$y_i \in A_0$, so $\sum_i e_i s_{i,N} \to \sum_i e_i y_i$ as $N \to \infty$.
+Since $h - \sum_i e_i s_{i,N} = h_N \in S_{s+N} \subseteq S_N$ gives
+$h_N \to 0$, separation forces $h = \sum_{i \in I_{\mathrm{fin}}} e_i y_i$.
+\end{proof}
+
+\subsection{Automatic continuity of all coefficients and proof of Theorem~\ref{thm:main}}\label{subsec:proof-main}
+For a finite set $\sigma$ and nontrivially normed field $K$, write
+$A := K[[t_\sigma]]$ with multi-indices $\alpha \in \NN^{(\sigma)}$, total
+degree $|\alpha| := \sum_{i \in \sigma} \alpha(i)$, coefficient maps
+$\mathrm{coeff}_\alpha : A \to K$, basis vectors $e_i \in \NN^{(\sigma)}$,
+variables $t_i := t^{e_i}$, and augmentation ideal
+$\mathfrak{m} := \ker(\mathrm{coeff}_0)$. For $i \in \sigma$,
+$\beta \in \NN^{(\sigma)}$, and $g \in A$, we have
+$\mathrm{coeff}_\beta(t_i g) = \mathrm{coeff}_{\beta - e_i}(g)$ if
+$\beta(i) \ge 1$ and $0$ if $\beta(i) = 0$. Fixing a linear order on $\sigma$
+and setting $\mu(\beta) := \min\{i \in \sigma : \beta(i) \ge 1\}$ for
+$\beta \ne 0$, every $f \in \mathfrak{m}$ decomposes as
+$f = \sum_{i \in \sigma} t_i g_i$ upon defining
+$\mathrm{coeff}_\alpha(g_i) := \mathrm{coeff}_{\alpha + e_i}(f)$ when
+$\mu(\alpha + e_i) = i$ and $0$ otherwise.
+
+\begin{proposition}[Automatic continuity of all coefficients]\label{prop:all-coeff}
+Let $K$ be a nontrivially normed field, $\sigma$ a finite set, and $u$ a
+complete separated linearly adic additive-group uniformity on
+$A = K[[t_\sigma]]$ with continuous $\iota_C : K \to A$. Then
+$\mathrm{coeff}_\alpha : A \to K$ is continuous for every
+$\alpha \in \NN^{(\sigma)}$. In particular, on $K[[t]]$, every
+$\mathrm{coeff}_n$ ($n \ge 0$) is continuous.
+\end{proposition}
+
+\begin{proof}
+Pick $\varpi \in K$ with $0 < \|\varpi\| < 1$ and apply
+Theorem~\ref{thm:tate-red} to obtain $k \ge 1$ and
+$\pi := \iota_C(\varpi^k) \in A_0 \cap A^\times$ with open neighborhood basis
+$\{S_m = \pi^m A_0\}_{m \ge 0}$ and $A = \bigcup_{m \ge 0} \pi^{-m} A_0$.
+Because $f g = 1$ in $K[[t_\sigma]]$ implies
+$\mathrm{coeff}_0(f)\,\mathrm{coeff}_0(g) = 1$, no element of $\mathfrak{m}$
+is a unit; as $\mathrm{coeff}_0 \circ \iota_C = \mathrm{id}_K$,
+Proposition~\ref{prop:aug} shows that $\mathrm{coeff}_0$ is continuous and
+$\mathfrak{m}$ is a closed additive subgroup (also stable under $\pi^{-1}$).
+Proposition~\ref{prop:open-decomp} applied to $H = \mathfrak{m}$ and
+$(t_i)_{i \in \sigma}$ gives $s \ge 0$ such that every
+$h \in S_s \cap \mathfrak{m}$ writes as $h = \sum_{i \in \sigma} t_i y_i$ with
+$y_i \in A_0$.
+
+We induct on $d = |\alpha| \ge 0$ to prove continuity of
+$\mathrm{coeff}_\alpha$. For $d = 0$, $\alpha = 0$ is established. Assume the
+claim holds for degree $d$, and let $|\alpha| = d + 1$. The set
+$\sigma_\alpha := \{i \in \sigma : \alpha(i) \ge 1\}$ is nonempty of size
+$N_\alpha := |\sigma_\alpha| \ge 1$. Given $\eta > 0$, for each
+$i \in \sigma_\alpha$ set $\beta_i := \alpha - e_i$ ($|\beta_i| = d$) and pick
+$M_i \ge 0$ with $\|\mathrm{coeff}_{\beta_i}(g)\| < \eta / N_\alpha$ for all
+$g \in S_{M_i}$; put $M := \max_{i \in \sigma_\alpha} M_i$. The projection
+$P(f) := f - \iota_C(\mathrm{coeff}_0(f))$ is continuous with $P(0) = 0$ and
+$P(A) \subseteq \mathfrak{m}$, so $U := P^{-1}(S_{s+M}) \in \mathcal{N}_A(0)$.
+For $f \in U$, we have $(\pi^{-1})^M P(f) \in S_s \cap \mathfrak{m}$, hence
+$P(f) = \sum_{i \in \sigma} t_i (\pi^M y_i)$ with $y_i \in A_0$ and
+$\pi^M y_i \in S_M \subseteq S_{M_i}$. As $\alpha \ne 0$,
+\[
+\mathrm{coeff}_\alpha(f) = \mathrm{coeff}_\alpha(P(f))
+= \sum_{i \in \sigma_\alpha} \mathrm{coeff}_{\beta_i}(\pi^M y_i),
+\quad
+\|\mathrm{coeff}_\alpha(f)\|
+\le \sum_{i \in \sigma_\alpha} \|\mathrm{coeff}_{\beta_i}(\pi^M y_i)\|
+< N_\alpha \frac{\eta}{N_\alpha} = \eta.
+\]
+Hence the additive map $\mathrm{coeff}_\alpha$ is continuous at $0$ and
+everywhere on $A$. Specializing $\sigma$ to a singleton yields the univariate
+statement on $K[[t]]$.
+\end{proof}
+
+\begin{lemma}[Diagonal formal power series obstruction]\label{lem:diag}
+Let $K$ be a nontrivially normed field and $\sigma$ a nonempty set with
+$i_0 \in \sigma$. No linearly adic topology on $A = K[[t_\sigma]]$ makes both
+$\iota_C : K \to A$ and every $\mathrm{coeff}_{n e_{i_0}} : A \to K$
+($n \ge 0$) continuous.
+\end{lemma}
+
+\begin{proof}
+Suppose such a topology exists, fix $\varpi \in K$ with
+$0 < r := \|\varpi\| < 1$, and apply Theorem~\ref{thm:tate-red} to obtain
+$k \ge 1$ and $\pi = \iota_C(\varpi^k) \in A_0$ with neighborhood basis
+$\{S_m = \pi^m A_0\}_{m \ge 0}$ and absorption into $A_0$. For each $n \ge 0$,
+continuity of $\mathrm{coeff}_{n e_{i_0}}$ at $0$ provides $d_n \ge 0$ with
+$\|\mathrm{coeff}_{n e_{i_0}}(g)\| < 1$ for all $g \in S_{d_n}$; testing
+$g = \pi^{d_n} y$ gives
+$\|\mathrm{coeff}_{n e_{i_0}}(y)\| < r^{-k d_n}$ for all $y \in A_0$. Since
+$n \mapsto n e_{i_0}$ is injective, define $f_* \in K[[t_\sigma]]$ by
+$\mathrm{coeff}_{n e_{i_0}}(f_*) := (\varpi^{-1})^{k(d_n + n)}$ for $n \ge 0$
+and $\mathrm{coeff}_\alpha(f_*) := 0$ otherwise. Choosing $m \ge 0$ with
+$y := \pi^m f_* \in A_0$ gives
+$\mathrm{coeff}_{m e_{i_0}}(y) = \varpi^{km}(\varpi^{-1})^{k(d_m + m)}
+= (\varpi^{-1})^{k d_m}$, so
+$\|\mathrm{coeff}_{m e_{i_0}}(y)\| = r^{-k d_m} < r^{-k d_m}$, a
+contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Part (1) follows from Proposition~\ref{prop:all-coeff}, and combining
+Proposition~\ref{prop:all-coeff} with Lemma~\ref{lem:diag} yields parts (2)
+and (3) (since every Huber ring is linearly adic). Part (4) is part (2) for
+$K = \Qp$.
+
+For part (5), let $(B, \|\cdot\|_B)$ be a complete ultrametric normed
+commutative ring, let $e : K[[t]] \xrightarrow{\sim} B$ be a ring isomorphism,
+and suppose $\varphi := e \circ \iota_C : K \to B$ is continuous. Since
+$1_{K[[t]]} \ne 0$ and $e$ is injective, $1_B \ne 0_B$ and $\|1_B\|_B > 0$.
+Without assuming $\|1_B\|_B = 1$, define the operator unit ball
+\[
+B_0 := \{b \in B : \forall x \in B,\ \|b x\|_B \le \|x\|_B\}.
+\]
+Using $\|x + y\|_B \le \max(\|x\|_B, \|y\|_B)$, $B_0$ is a subring of $B$
+containing $1_B$ and $\{b \in B : \|b\|_B \le 1\}$ (since
+$\|bx\|_B \le \|b\|_B \|x\|_B$), hence is open in $B$, while testing at
+$x = 1_B$ shows $\|y\|_B \le \|1_B\|_B$ for all $y \in B_0$. Pick
+$\varpi \in K$ with $0 < \|\varpi\| < 1$. Continuity of $\varphi$ at $0$ gives
+$k \ge 1$ such that $\pi_B := \varphi(\varpi^k) \in B^\times$ satisfies
+$\|\pi_B\|_B \le 1/2$, so $\pi_B \in B_0$. For every $m \ge 0$, $\pi_B^m B_0$
+is open (preimage of $B_0$ under $(\pi_B^{-1})^m$) and every
+$b = \pi_B^m y \in \pi_B^m B_0$ satisfies
+$\|b\|_B \le (1/2)^m \|1_B\|_B \to 0$. By Lemma~\ref{lem:ambient}(2),
+$(B_0, (\pi_B))$ is an open adic pair with principal ideal $(\pi_B)$, so $B$
+is a complete separated Huber ring; pulling its metric uniformity back along
+$e$ makes $K[[t]]$ a complete separated Huber ring with continuous
+$\iota_C = e^{-1} \circ \varphi$, contradicting part (2).
+\end{proof}
+
+\section{Completeness-Free Obstructions and the Product Topology}\label{sec:comp-free}
+
+\begin{proof}[Proof of Theorem~\ref{thm:comp-free}]
+For (1), every Huber topology is linearly adic, so Lemma~\ref{lem:diag} on a
+singleton $\sigma$ yields an immediate contradiction without completeness or
+separation.
+
+For (2), suppose $\tau$ is a Hausdorff Huber topology on $A = K[[t]]$ with
+continuous $\iota_C$ such that $\iota_C(\mathrm{coeff}_n(f))\,t^n \to 0$ for
+every $f \in A$. Fix $\varpi \in K$ with $0 < \|\varpi\| < 1$, and by
+Theorem~\ref{thm:tate-red} take an open subring $A_0 \subseteq A$ and
+$k \ge 1$ such that $\pi := \iota_C(\varpi^k) \in A_0 \cap A^\times$ generates
+an open neighborhood basis $\{S_m = \pi^m A_0\}_{m \ge 0}$ of $0$. For each
+$n \ge 0$, since $t^n \ne 0$ and $\tau$ is Hausdorff, there exists $q_n \ge 0$
+with $t^n \notin S_{q_n}$. Setting
+$f := \sum_{n=0}^{\infty} (\varpi^{-k})^{q_n} t^n \in K[[t]]$, convergence
+$u_n := \iota_C(\mathrm{coeff}_n(f))\,t^n \to 0$ and openness of $A_0$ yield
+$N \ge 0$ with $u_N \in A_0$, whence
+$t^N = \iota_C(\varpi^{k q_N} \varpi^{-k q_N})\,t^N = \pi^{q_N} u_N \in
+S_{q_N}$, contradicting the choice of $q_N$.
+
+For (3), if $S_N(f) \to f$ for all $f \in K[[t]]$ in a Hausdorff Huber
+topology with continuous $\iota_C$, then
+$\iota_C(\mathrm{coeff}_N(f))\,t^N = S_{N+1}(f) - S_N(f) \to f - f = 0$ for
+all $f$, contradicting (2).
+
+For (4), pull the product uniformity on $\Pi := \prod_{n=0}^{\infty} \Qp$ back
+along the additive bijection $\Phi : \Qp[[t]] \xrightarrow{\sim} \Pi$,
+$\Phi(f) := (\mathrm{coeff}_n(f))_{n \ge 0}$, to obtain $u_{\mathrm{prod}}$.
+Since $\Qp$ is a complete Hausdorff uniform additive group, so is
+$(\Qp[[t]], u_{\mathrm{prod}})$, with every $\mathrm{coeff}_n$ continuous.
+Each coordinate $(f, g) \mapsto \mathrm{coeff}_n(fg) =
+\sum_{i+j=n} \mathrm{coeff}_i(f)\,\mathrm{coeff}_j(g)$ is continuous, so
+multiplication is continuous. Since $\mathrm{coeff}_0 \circ \iota_C =
+\mathrm{id}_{\Qp}$ and $\mathrm{coeff}_n \circ \iota_C = 0$ ($n \ge 1$),
+$\iota_C$ is continuous and topologically inducing. For each $k \ge 0$,
+$\mathrm{coeff}_k(t^n) = 0$ and $\mathrm{coeff}_k(S_n(f)) =
+\mathrm{coeff}_k(f)$ for all $n \ge k + 1$, giving $t^n \to 0$ and
+$S_N(f) \to f$. Finally, $u_{\mathrm{prod}}$ is not linearly adic (hence not
+Huber) by Theorem~\ref{thm:main}(2) (and independently not Huber by (1)).
+\end{proof}
+
+\section{Three-Way Sharpness and the Boolean Classification}\label{sec:sharp}
+
+Fix a prime $p$ and write $|c|_p = p^{-v_p(c)}$ on $\Qp$, with $|p|_p = p^{-1}$
+and $|c + d|_p \le \max(|c|_p, |d|_p)$.
+
+\subsection{Ultrametric \texorpdfstring{$\Qp$}{Qp}-algebra norms and their canonical Tate structure}\label{subsec:alg-norm}
+
+\begin{lemma}[Tate structure from an ultrametric \texorpdfstring{$\Qp$}{Qp}-algebra norm]\label{lem:tate-norm}
+Let $B$ be a commutative ring equipped with $\nu : B \to \RR$ and a ring
+homomorphism $\iota : \Qp \to B$ such that for all $f, g \in B$ and
+$c \in \Qp$: \textup{(1)} $\nu(f) \ge 0$, $\nu(0) = 0$, and $\nu(f) = 0
+\implies f = 0$; \textup{(2)} $\nu(-f) = \nu(f)$ and
+$\nu(f + g) \le \max(\nu(f), \nu(g))$; \textup{(3)} $\nu(1) = 1$ and
+$\nu(fg) \le \nu(f)\,\nu(g)$; \textup{(4)} $\nu(\iota(c)) = |c|_p$ and
+$\nu(\iota(c) f) = |c|_p\,\nu(f)$. Then $d(f, g) := \nu(f - g)$ is a metric on
+$B$ whose uniformity $u_\nu$ makes $B$ a separated uniform additive group and
+a Tate (hence Huber) ring with open ring of definition
+$B_0 := \{f \in B : \nu(f) \le 1\}$, principal ideal of definition
+$(\iota(p))$, pseudo-uniformizer $\iota(p) \in B^\times$, and isometric (hence
+topologically inducing) inclusion $\iota : \Qp \hookrightarrow B$.
+\end{lemma}
+
+\begin{proof}
+Properties (1)--(2) make $d$ a translation-invariant metric with
+$d(-f, -g) = d(f, g)$, giving a Hausdorff uniform additive group. Writing
+$fg - f_0 g_0 = (f - f_0)(g - g_0) + (f - f_0) g_0 + f_0 (g - g_0)$ and taking
+$\delta := \min(1, \varepsilon / (\nu(f_0) + \nu(g_0) + 2))$ for
+$\varepsilon > 0$ gives $\nu(fg - f_0 g_0) < \varepsilon$ whenever
+$\nu(f - f_0), \nu(g - g_0) < \delta$, so $B$ is a topological ring. By
+(1)--(4), $B_0$ is a subring containing $x_0 := \iota(p)$ (as
+$\nu(\iota(p)) = p^{-1} < 1$), and exact scalar multiplicativity identifies
+\[
+S_m(B_0, \iota(p)) = \iota(p)^m B_0 = \{f \in B : \nu(f) \le p^{-m}\}
+\qquad (m \ge 0),
+\]
+using $y := \iota(p^{-m}) f$ with $\nu(y) = p^m \nu(f) \le 1$ for the reverse
+inclusion. By (2), each ball $\{f : \nu(f) \le p^{-m}\}$ is open, and since
+$p^{-m} \to 0$ they form a neighborhood basis of $0$.
+Lemma~\ref{lem:ambient}(2) shows that $(B_0, (x_0))$ is an open adic pair with
+principal ideal $(x_0)$, while $\nu(\iota(p)^n) = p^{-n} \to 0$ makes $B$
+Tate, and $d(\iota(c), \iota(c')) = |c - c'|_p$ makes $\iota$ isometric.
+\end{proof}
+
+\subsection{The weighted Gauss norm on \texorpdfstring{$\Qp[S]$}{Qp[S]} and its fraction field}\label{subsec:gauss}
+For any index set $I$ with distinguished element $i_0 \in I$, let
+$P := \Qp[X_i : i \in I]$ consist of finite sums
+$g = \sum_{\alpha \in \mathrm{supp}(g)} g_\alpha X^\alpha$
+($\alpha \in \NN^{(I)}$), and set $\tau_g(\alpha) :=
+|g_\alpha|_p\,p^{-\alpha(i_0)} \ge 0$, $\|0\|_w := 0$, and
+$\|g\|_w := \max_{\alpha \in \mathrm{supp}(g)} \tau_g(\alpha)$ for $g \ne 0$.
+
+\begin{lemma}[Weighted Gauss lemma and fraction-field extension]\label{lem:gauss}
+For all $g, h \in P$ and $c \in \Qp$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $\|g\|_w \ge 0$, with $\|g\|_w = 0 \iff g = 0$;
+\item $\|g + h\|_w \le \max(\|g\|_w, \|h\|_w)$ and $\|-g\|_w = \|g\|_w$;
+\item $\|c\|_w = |c|_p$ (so $\|1\|_w = 1$) and $\|X_{i_0}\|_w = p^{-1}$;
+\item $\|g h\|_w = \|g\|_w\,\|h\|_w$;
+\item $\|\cdot\|_w$ extends uniquely to a multiplicative ultrametric absolute
+value $v$ on $F := \mathrm{Frac}(P)$ given by $v(g/h) = \|g\|_w / \|h\|_w$ for
+$g \in P$ and $h \in P \setminus \{0\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Claims (1)--(3) follow directly from $|g_\alpha|_p > 0$ on $\mathrm{supp}(g)$,
+the strong triangle inequality on $\Qp$, and $\mathrm{supp}(X_{i_0}) =
+\{e_{i_0}\}$. For (4), assume $g \ne 0$ and $h \ne 0$. Since
+$(gh)_\gamma = \sum_{\alpha + \beta = \gamma} g_\alpha h_\beta$ and
+$\gamma(i_0) = \alpha(i_0) + \beta(i_0)$, we have
+$\tau_{gh}(\gamma) \le \max_{\alpha + \beta = \gamma}
+\tau_g(\alpha)\,\tau_h(\beta) \le \|g\|_w\,\|h\|_w$, giving
+$\|gh\|_w \le \|g\|_w\,\|h\|_w$. For the reverse inequality, both
+$M_g := \{\alpha \in \mathrm{supp}(g) : \tau_g(\alpha) = \|g\|_w\}$ and
+$M_h := \{\beta \in \mathrm{supp}(h) : \tau_h(\beta) = \|h\|_w\}$ are finite
+and nonempty, with $\tau_g(\alpha) < \|g\|_w$ for $\alpha \notin M_g$ and
+$\tau_h(\beta) < \|h\|_w$ for $\beta \notin M_h$. Well-order $I$ and endow
+$\NN^{(I)}$ with the resulting strictly translation-invariant lexicographic
+linear order $\prec_{\mathrm{lex}}$. Let
+$\alpha_0 := \min_{\prec_{\mathrm{lex}}} M_g$,
+$\beta_0 := \min_{\prec_{\mathrm{lex}}} M_h$, and
+$\gamma_0 := \alpha_0 + \beta_0$. For any $\alpha + \beta = \gamma_0$ with
+$(\alpha, \beta) \ne (\alpha_0, \beta_0)$, we cannot have both $\alpha \in M_g$
+and $\beta \in M_h$ (else $\gamma_0 = \alpha_0 + \beta_0 \prec_{\mathrm{lex}}
+\alpha + \beta = \gamma_0$), so
+$\tau_g(\alpha)\,\tau_h(\beta) < \|g\|_w\,\|h\|_w$. Splitting
+$(gh)_{\gamma_0} = g_{\alpha_0} h_{\beta_0} + R$ with
+$R := \sum_{\alpha + \beta = \gamma_0,\,(\alpha,\beta) \ne (\alpha_0,\beta_0)}
+g_\alpha h_\beta$, the strong triangle inequality gives
+\[
+|R|_p\,p^{-\gamma_0(i_0)}
+\le \max_{\substack{\alpha + \beta = \gamma_0 \\
+(\alpha, \beta) \ne (\alpha_0, \beta_0)}} \tau_g(\alpha)\,\tau_h(\beta)
+< \|g\|_w\,\|h\|_w = |g_{\alpha_0} h_{\beta_0}|_p\,p^{-\gamma_0(i_0)},
+\]
+hence $|R|_p < |g_{\alpha_0} h_{\beta_0}|_p$ and therefore
+$|(gh)_{\gamma_0}|_p = |g_{\alpha_0} h_{\beta_0}|_p$. Consequently
+$\|gh\|_w \ge \tau_{gh}(\gamma_0) = \|g\|_w\,\|h\|_w$.
+
+For (5), if $g_1 / h_1 = g_2 / h_2$ in $F$, then $g_1 h_2 = g_2 h_1$ in $P$
+and (4) gives $\|g_1\|_w / \|h_1\|_w = \|g_2\|_w / \|h_2\|_w$, so $v$ is well
+defined; multiplicativity, positivity on $F \setminus \{0\}$, and the
+ultrametric inequality
+$v(g_1/h_1 + g_2/h_2) = \|g_1 h_2 + g_2 h_1\|_w / (\|h_1\|_w \|h_2\|_w)
+\le \max(v(g_1/h_1), v(g_2/h_2))$ follow from (1)--(4).
+\end{proof}
+
+\subsection{Incomplete separated Tate topology and proof of Theorems~\ref{thm:sharp} and~\ref{thm:boolean}}\label{subsec:proof-sharp}
+
+\begin{theorem}[Incomplete separated Tate topology on \texorpdfstring{$\Qp[[t]]$}{Qp[[t]]}]\label{thm:incomp-tate}
+For every prime $p$, there exists a multiplicative ultrametric $\Qp$-algebra
+norm $\nu$ on $A = \Qp[[t]]$ with $\nu(\iota_C(c)) = |c|_p$ for all
+$c \in \Qp$ and $\nu(t) = p^{-1}$. Its metric uniformity $u_{\mathrm{tr}}$
+makes $\Qp[[t]]$ a separated Tate ring and uniform additive group with
+topological embedding $\iota_C$ and topologically nilpotent $t$, while
+$(\Qp[[t]], u_{\mathrm{tr}})$ is not complete, not all maps $\mathrm{coeff}_n$
+are continuous, and not all sequences $S_N(f)$ converge to $f$.
+\end{theorem}
+
+\begin{proof}
+Let $L := \mathrm{Frac}(A)$ with embedding $j_A : A \hookrightarrow L$, and
+set $x_L := j_A(t) \in L$. If $Q(T) = \sum_{d=0}^{D} c_d T^d \in \Qp[T]$
+satisfies $Q(x_L) = 0$, injectivity of $j_A$ gives
+$\sum_{d=0}^{D} c_d t^d = 0$ in $A$ and hence $c_d = 0$ for all $d$, so
+$\{x_L\}$ is algebraically independent over $\Qp$. By Zorn's lemma, extend
+$\{x_L\}$ to a transcendence basis $S \subseteq L$ of $L/\Qp$, and write
+$i_0 := x_L \in S$.
+
+Set $P := \Qp[X_s : s \in S]$ and $F := \mathrm{Frac}(P)$. Algebraic
+independence of $S$ makes the evaluation map $\mathrm{ev}_P : P \to L$
+($X_s \mapsto s$) injective with image $\Qp[S]$, inducing a field embedding
+$\iota_{FL} : F \hookrightarrow L$. Every $z \in L$ is algebraic over
+$\Qp[S]$ and hence over $F$ (pulling polynomial coefficients back along
+$\mathrm{ev}_P$). Equip $F$ with the ultrametric normed field structure from
+Lemma~\ref{lem:gauss} for $(S, i_0)$, so $\|\iota_{\Qp,F}(c)\|_F = |c|_p$ and
+$\|X_{i_0}\|_F = p^{-1}$, and pass to the uniform completion $\widehat{F}$, a
+complete normed field containing $F$ isometrically via $z \mapsto \hat{z}$.
+By density of $F$, $\widehat{F}$ inherits the ultrametric inequality, and it
+is nontrivially normed because
+$\|\widehat{\iota_{\Qp,F}(p^{-1})}\|_{\widehat{F}} = p > 1$.
+
+Let $\Omega$ be an algebraic closure of $\widehat{F}$, receiving the composite
+field embedding $\iota_{F\Omega} : F \hookrightarrow \widehat{F}
+\hookrightarrow \Omega$. Since $L/F$ is algebraic, $\Omega$ admits an
+$F$-algebra embedding $\iota_{L\Omega} : L \hookrightarrow \Omega$, giving an
+injective ring homomorphism $\psi := \iota_{L\Omega} \circ j_A : A
+\hookrightarrow \Omega$. Because $\widehat{F}$ is a complete nontrivially
+normed ultrametric field and $\Omega/\widehat{F}$ is algebraic, the spectral
+norm $\|\cdot\|_{\mathrm{sp}}$ on $\Omega$
+(\cite[Sections~3.2.1--3.2.4]{BGR1984}; \texttt{spectralNorm} in Mathlib),
+defined for $\omega \in \Omega$ with monic minimal polynomial
+$T^d + b_{d-1} T^{d-1} + \dots + b_0 \in \widehat{F}[T]$ by
+$\|\omega\|_{\mathrm{sp}} := \max_{1 \le j \le d} \|b_{d-j}\|_{\widehat{F}}^{1/j}
+= \|b_0\|_{\widehat{F}}^{1/d}$, is a multiplicative ultrametric
+$\widehat{F}$-algebra norm extending $\|\cdot\|_{\widehat{F}}$ (with
+$\|\omega\|_{\mathrm{sp}} = 0 \iff \omega = 0$ and
+$\|\omega_1 \omega_2\|_{\mathrm{sp}} =
+\|\omega_1\|_{\mathrm{sp}}\,\|\omega_2\|_{\mathrm{sp}}$). By $F$-linearity of
+$\iota_{L\Omega}$, $\|\iota_{L\Omega}(\iota_{FL}(z))\|_{\mathrm{sp}} = \|z\|_F$
+for all $z \in F$.
+
+Setting $\nu(f) := \|\psi(f)\|_{\mathrm{sp}}$ defines a multiplicative
+ultrametric norm on $A$ (by injectivity of $\psi$) satisfying
+$\nu(\iota_C(c)) = \|\iota_{\Qp,F}(c)\|_F = |c|_p$,
+$\nu(\iota_C(c) f) = |c|_p\,\nu(f)$, and
+$\nu(t) = \|X_{i_0}\|_F = p^{-1}$. By Lemma~\ref{lem:tate-norm},
+$u_{\mathrm{tr}} := u_\nu$ makes $A$ a separated Tate ring and uniform
+additive group with topological embedding $\iota_C$, while
+$\nu(t^n) = p^{-n} \to 0$ gives topological nilpotence of $t$. Finally,
+$u_{\mathrm{tr}}$ is not complete by Theorem~\ref{thm:main}(4), not all
+$\mathrm{coeff}_n$ are continuous by Theorem~\ref{thm:comp-free}(1), and not
+all $S_N(f)$ converge to $f$ by Theorem~\ref{thm:comp-free}(3).
+\end{proof}
+
+\begin{remark}\label{rem:lacunary}
+For any $f_0 = \sum_{n=1}^{\infty} a_n t^n \in t\Zp[[t]]$ that is
+transcendental over $\Qp(t)$ (for instance, the lacunary series
+$f_0 = \sum_{k=1}^{\infty} t^{k!}$), one may choose $S$ to contain both $t$
+and $f_0$. Then $\nu(f_0) = 1$, whereas $|a_n|_p \le 1$ gives
+$\nu(\iota_C(a_n)\,t^n) \le p^{-n}$ for all $n \ge 1$, so $(S_N(f_0))_{N \ge 0}$
+is $\nu$-Cauchy with $\nu(S_M(f_0) - S_N(f_0)) \le p^{-N}$ for $M \ge N \ge 1$
+yet satisfies $\nu(S_N(f_0)) \le p^{-1} < 1$ and hence
+$\nu(f_0 - S_N(f_0)) = 1$ for every $N \ge 0$.
+\end{remark}
+
+\begin{proposition}[Complete non-Hausdorff constant-coefficient Tate topology]\label{prop:non-t2}
+For every prime $p$, the pullback $u_{\mathrm{nh}}$ of the $p$-adic uniformity
+on $\Qp$ along $\varphi := \mathrm{coeff}_0 : \Qp[[t]] \to \Qp$ makes
+$\Qp[[t]]$ a complete non-Hausdorff Tate ring and uniform additive group with
+open adic pair $(A_0^{\mathrm{cst}}, (p))$, where
+$A_0^{\mathrm{cst}} := \{f \in \Qp[[t]] : |\varphi(f)|_p \le 1\}$, topological
+embedding $\iota_C$, and topologically nilpotent $t$.
+\end{proposition}
+
+\begin{proof}
+Since $\varphi$ is a ring homomorphism, $A_0^{\mathrm{cst}} =
+\varphi^{-1}(\Zp)$ is a subring containing $p$, and $u_{\mathrm{nh}}$ is a
+uniform additive group structure for which $\varphi$ is uniformly and
+topologically inducing. If $\mathcal{F}$ is a Cauchy filter for
+$u_{\mathrm{nh}}$, then $\varphi_* \mathcal{F}$ converges in $\Qp$ to some
+$c \in \Qp$, and $\varphi(\iota_C(c)) = c$ implies
+$\mathcal{F} \le \mathcal{N}(\iota_C(c))$, giving completeness. Since
+$\varphi(t) = 0 = \varphi(0)$, the constant sequence $0$ converges to both $0$
+and $t \ne 0$, so $u_{\mathrm{nh}}$ is not Hausdorff. Continuity of
+multiplication, the inducing property of $\iota_C$, and $t^n \to 0$ follow
+from $\varphi(fg) = \varphi(f)\varphi(g)$, $\varphi \circ \iota_C =
+\mathrm{id}_{\Qp}$, and $\varphi(t^n) = 0$ ($n \ge 1$). Finally,
+$p^m A_0^{\mathrm{cst}} = \varphi^{-1}(\{c \in \Qp : |c|_p \le p^{-m}\})$ for
+all $m \ge 0$, so $\{p^m A_0^{\mathrm{cst}}\}_{m \ge 0}$ are open and form a
+neighborhood basis of $0$; Lemma~\ref{lem:ambient}(2) yields the open adic
+pair $(A_0^{\mathrm{cst}}, (p))$, and $|\varphi(p^n)|_p = p^{-n} \to 0$ makes
+$p \in \Qp[[t]]^\times$ a pseudo-uniformizer.
+\end{proof}
+
+\begin{proposition}[Complete separated \texorpdfstring{$(t)$}{(t)}-adic and discrete topologies]\label{prop:t-disc}
+Let $p$ be a prime.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For $J := (t) \subseteq \Qp[[t]]$, the $J$-adic topology underlies a
+complete separated non-Tate Huber uniformity $u_t$ with $t^n \to 0$,
+$S_N(f) \to f$ for all $f \in \Qp[[t]]$, and discontinuous $\iota_C$.
+\item The discrete uniformity $u_{\mathrm{disc}}$ on $\Qp[[t]]$ is a complete
+separated non-Tate Huber uniformity with $t^n \not\to 0$ and discontinuous
+$\iota_C$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), $J^m = (t^m) = \{f : \mathrm{coeff}_k(f) = 0 \text{ for all } k < m\}$
+forms an open neighborhood basis of $0$ for a topological ring topology whose
+additive uniformity $u_t$ is Huber with $(A_0, I) = (\Qp[[t]], J)$. Any
+$f \ne 0$ has $\mathrm{coeff}_k(f) \ne 0$ for some $k$, hence
+$f \notin J^{k+1}$, giving separation. For completeness, given a Cauchy filter
+$\mathcal{F}$, choose for each $m \ge 0$ a set $T_m \in \mathcal{F}$ with
+$T_m - T_m \subseteq J^m$ and a point $g_m \in T_m$, so
+$Q_m := g_m + J^m \in \mathcal{F}$; setting
+$\mathrm{coeff}_k(f_{\lim}) := \mathrm{coeff}_k(g_{k+1})$ defines
+$f_{\lim} \in \Qp[[t]]$ such that every $f \in \bigcap_{k=0}^{m-1} Q_{k+1} \in
+\mathcal{F}$ lies in $f_{\lim} + J^m$, whence
+$\mathcal{F} \le \mathcal{N}(f_{\lim})$. Both $t^n$ and $S_n(f) - f$ lie in
+$J^m$ for $n \ge m$, giving $t^n \to 0$ and $S_N(f) \to f$. If
+$v \in \Qp[[t]]^\times$ had $v^n \to 0$, then $v^n \in J$ for some $n \ge 1$,
+giving $\mathrm{coeff}_0(v)^n = 0$ and $\mathrm{coeff}_0(v) = 0$, impossible
+for a unit; thus $u_t$ is not Tate. Since $p^n \to 0$ in $\Qp$ while
+$\iota_C(p^n) \notin J$, $\iota_C$ is not continuous.
+
+For (2), $u_{\mathrm{disc}}$ is a complete Hausdorff topological ring
+uniformity, Huber via $(A_0, I) = (\Qp[[t]], (0))$, and since $\{0\}$ is open
+while $t^n$, $v^n$ ($v \in \Qp[[t]]^\times$), and $\iota_C(p^n)$ are nonzero
+for all $n \ge 0$, neither nilpotence of $t$, nor the Tate property, nor
+continuity of $\iota_C$ holds.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Sixteen-case Boolean truth table for $\mathrm{HasHuberAxioms}_p$ on
+$\Qp[[t]]$ across all primes $p$ (Theorem~\ref{thm:boolean}).}\label{tab:boolean}
+\small
+\begin{tabular}{cccccc l}
+\toprule
+Case & $b_{\mathrm{comp}}$ & $b_{\mathrm{sep}}$ & $b_C$ & $b_t$ & Realizable & Canonical witness on $\Qp[[t]]$ \\
+\midrule
+1  & false & false & false & false & Yes & $u_{\mathrm{tr}}$ (also $u_{\mathrm{nh}}$, $u_t$, $u_{\mathrm{disc}}$) \\
+2  & false & false & false & true  & Yes & $u_{\mathrm{tr}}$ (also $u_{\mathrm{nh}}$, $u_t$) \\
+3  & false & false & true  & false & Yes & $u_{\mathrm{tr}}$ (also $u_{\mathrm{nh}}$) \\
+4  & false & false & true  & true  & Yes & $u_{\mathrm{tr}}$ (also $u_{\mathrm{nh}}$) \\
+5  & false & true  & false & false & Yes & $u_{\mathrm{tr}}$ (also $u_t$, $u_{\mathrm{disc}}$) \\
+6  & false & true  & false & true  & Yes & $u_{\mathrm{tr}}$ (also $u_t$) \\
+7  & false & true  & true  & false & Yes & $u_{\mathrm{tr}}$ (Theorem~\ref{thm:incomp-tate}; incomplete) \\
+8  & false & true  & true  & true  & Yes & $u_{\mathrm{tr}}$ (Theorem~\ref{thm:incomp-tate}; incomplete) \\
+9  & true  & false & false & false & Yes & $u_{\mathrm{nh}}$ (also $u_t$, $u_{\mathrm{disc}}$) \\
+10 & true  & false & false & true  & Yes & $u_{\mathrm{nh}}$ (also $u_t$) \\
+11 & true  & false & true  & false & Yes & $u_{\mathrm{nh}}$ (Proposition~\ref{prop:non-t2}; non-Hausdorff) \\
+12 & true  & false & true  & true  & Yes & $u_{\mathrm{nh}}$ (Proposition~\ref{prop:non-t2}; non-Hausdorff) \\
+13 & true  & true  & false & false & Yes & $u_t$ or $u_{\mathrm{disc}}$ (Proposition~\ref{prop:t-disc}; $\iota_C$ not cont.) \\
+14 & true  & true  & false & true  & Yes & $u_t$ (Proposition~\ref{prop:t-disc}(1); $\iota_C$ not cont.) \\
+15 & true  & true  & true  & false & No  & Obstructed for all $p$ (Theorem~\ref{thm:main}(4)) \\
+16 & true  & true  & true  & true  & No  & Obstructed for all $p$ (Theorem~\ref{thm:main}(4)) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorems~\ref{thm:sharp} and~\ref{thm:boolean}]
+Theorem~\ref{thm:sharp} combines Theorem~\ref{thm:incomp-tate} and
+Propositions~\ref{prop:non-t2} and~\ref{prop:t-disc}. In
+Theorem~\ref{thm:boolean}, Theorem~\ref{thm:main}(4) excludes
+$(\mathrm{true}, \mathrm{true}, \mathrm{true}, b_t)$ for both values of $b_t$.
+Conversely, each of $u_{\mathrm{tr}}$, $u_{\mathrm{nh}}$, and $u_t$ makes $t$
+topologically nilpotent: $u_{\mathrm{tr}}$ realizes all eight cases with
+$b_{\mathrm{comp}} = \mathrm{false}$; $u_{\mathrm{nh}}$ realizes all four cases
+with $(b_{\mathrm{comp}}, b_{\mathrm{sep}}) = (\mathrm{true}, \mathrm{false})$;
+and $u_t$ realizes both cases with
+$(b_{\mathrm{comp}}, b_{\mathrm{sep}}, b_C) =
+(\mathrm{true}, \mathrm{true}, \mathrm{false})$ (with $u_{\mathrm{disc}}$ also
+realizing $b_t = \mathrm{false}$), as recorded in Table~\ref{tab:boolean}.
+\end{proof}
+
+\section{Subring Obstructions and Complete Huber Subrings of \texorpdfstring{$\Qp[[t]]$}{Qp[[t]]}}\label{sec:subrings}
+
+Fix a prime $p$. To formulate weighted coefficient decay for both
+$\Qp\langle t \rangle$ ($m = 0$) and $\Qp\langle t, t^m / p \rangle$ ($m \ge 1$)
+using only natural-number powers (\texttt{HasWeightedCoeffDecay}), define for
+$m \ge 0$ and $f = \sum_{n=0}^{\infty} a_n t^n \in \Qp[[t]]$ the condition
+$\mathcal{D}_{p,m}(f)$ to mean $|a_n|_p \to 0$ as $n \to \infty$ when $m = 0$,
+and $|a_n|_p^m\,p^{-n} \to 0$ as $n \to \infty$ when $m \ge 1$.
+
+\subsection{Weighted coefficient decay and subring closure}\label{subsec:decay}
+
+\begin{lemma}[Real-power equivalence, boundedness, and subring closure]\label{lem:decay}
+Set $w_0(n) := 1$ and $w_m(n) := p^{-n/m}$ for $m \ge 1$. For every $m \ge 0$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $\mathcal{D}_{p,m}(f)$ holds if and only if
+$\lim_{n \to \infty} |a_n|_p\,w_m(n) = 0$;
+\item every $f$ obeying $\mathcal{D}_{p,m}(f)$ satisfies
+$\sup_{n \ge 0} |a_n|_p\,w_m(n) < \infty$;
+\item $\{f \in \Qp[[t]] : \mathcal{D}_{p,m}(f)\}$ is a subring of $\Qp[[t]]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), $m = 0$ is immediate, and for $m \ge 1$ we have
+$|a_n|_p^m\,p^{-n} = (|a_n|_p\,p^{-n/m})^m$, so continuity of $u \mapsto u^m$
+and $u \mapsto u^{1/m}$ at $0$ on $\RR_{\ge 0}$ gives the equivalence. For
+(2), taking $\varepsilon = 1$ in (1) yields $N$ with $|a_n|_p\,w_m(n) < 1$ for
+$n \ge N$, so $\max(\{1\} \cup \{|a_k|_p\,w_m(k) : k < N\})$ bounds all terms.
+For (3), $0$ and $1$ satisfy $\mathcal{D}_{p,m}$, negation and addition follow
+from $|-a_n|_p = |a_n|_p$ and $|a_n + b_n|_p \le \max(|a_n|_p, |b_n|_p)$, and
+for $fg$, choosing bounds $M_f, M_g \ge 0$ by (2) and given $\varepsilon > 0$,
+choose $N_f, N_g$ with $|a_i|_p\,w_m(i) < \delta$ ($i \ge N_f$) and
+$|b_j|_p\,w_m(j) < \delta$ ($j \ge N_g$) where
+$\delta := \varepsilon / (M_f + M_g + 1)$; for all $n \ge N_f + N_g$, every
+$i + j = n$ has $i \ge N_f$ or $j \ge N_g$, so using
+$w_m(i + j) = w_m(i) w_m(j)$ gives
+$|\mathrm{coeff}_n(fg)|_p\,w_m(n) \le
+\max_{i+j=n} |a_i|_p w_m(i)\,|b_j|_p w_m(j) < \varepsilon$.
+\end{proof}
+
+\subsection{The \texorpdfstring{$(p, t)$}{(p, t)}-adic and principal \texorpdfstring{$p$}{p}-adic obstructions}\label{subsec:obst}
+
+\begin{proposition}[\texorpdfstring{$(p, t)$}{(p, t)}-adic structure and obstruction for \texorpdfstring{$\Zp[[t]]$}{Zp[[t]]}]\label{prop:zp}
+Set $R := \Zp[[t]] \subseteq \Qp[[t]]$ and $\mathfrak{M} := (p, t) \subseteq R$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For all $m \ge 0$ and $f = \sum_{k=0}^{\infty} a_k t^k \in R$,
+$f \in \mathfrak{M}^m$ implies $|a_k|_p \le p^{-(m-k)}$ for all $0 \le k < m$,
+while $|a_k|_p \le p^{-m}$ for all $0 \le k < m$ implies
+$f \in \mathfrak{M}^m$.
+\item The $\mathfrak{M}$-adic topology on $R$ underlies a complete separated
+non-Tate Huber uniformity.
+\item No topological ring topology on $\Qp[[t]]$ makes $(R, \mathfrak{M})$ an
+open adic pair.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), the first implication holds by induction on $m$: $m = 0$ is vacuous,
+and for $f = (cp + dt) b = p(cb) + t(db)$ with $c, d \in R$ and
+$b \in \mathfrak{M}^m$, both $g = cb$ and $h = db$ lie in $\mathfrak{M}^m$, so
+for $k < m + 1$ we have $|\mathrm{coeff}_k(pg)|_p = p^{-1} |\mathrm{coeff}_k(g)|_p
+\le p^{-(m+1-k)}$ (using the induction hypothesis for $k < m$ and $g \in R$
+for $k = m$) and $|\mathrm{coeff}_k(th)|_p \le p^{-(m+1-k)}$ (vanishing at
+$k = 0$, and equal to $|\mathrm{coeff}_{k-1}(h)|_p$ for $1 \le k \le m$), and
+the bound passes to sums. Conversely, if $|a_k|_p \le p^{-m}$ for $k < m$,
+then $f = p^m \sum_{k=0}^{m-1} (p^{-m} a_k) t^k +
+t^m \sum_{n=0}^{\infty} a_{n+m} t^n \in \mathfrak{M}^m$.
+
+For (2), $\mathfrak{M}$ is two-generated, so the $\mathfrak{M}$-adic additive
+uniformity $u_R$ is Huber. If $f \in R \setminus \{0\}$ has $a_k \ne 0$ and
+$p^{-(d+1)} < |a_k|_p$, then $f \notin \mathfrak{M}^{k+d+1}$ by (1), giving
+separation. Each $\mathrm{coeff}_k : (R, u_R) \to \Qp$ is uniformly continuous
+by (1), so any Cauchy filter $\mathcal{F}$ on $R$ pushes forward to limits
+$c_k \in \Qp$ with $|c_k|_p \le 1$; setting
+$f_{\lim} := \sum_{k=0}^{\infty} c_k t^k \in R$ and picking
+$Q_k \in \mathcal{F}$ ($k < m$) with $|\mathrm{coeff}_k(f) - c_k|_p \le p^{-m}$
+on $Q_k$, every $f \in \bigcap_{k=0}^{m-1} Q_k$ lies in
+$f_{\lim} + \mathfrak{M}^m$ by (1), proving completeness. If $v \in R^\times$
+were topologically nilpotent, then $v^n \in \mathfrak{M}$ for some $n \ge 1$,
+giving $|\mathrm{coeff}_0(v)|_p^n \le p^{-1} < 1$, whereas
+$|\mathrm{coeff}_0(v^{-1})|_p \le 1$ contradicts
+$|\mathrm{coeff}_0(v)|_p |\mathrm{coeff}_0(v^{-1})|_p = 1$.
+
+For (3), if $(R, \mathfrak{M})$ were an open adic pair in $(\Qp[[t]], \tau)$,
+then $t^m \in \mathfrak{M}^m$ would imply $t^m \to 0$ and hence
+$p^{-1} t^m \to 0$; openness of $R$ would give $p^{-1} t^m \in R$ for some
+$m \ge 0$, forcing $p = |p^{-1}|_p \le 1$, impossible.
+\end{proof}
+
+\begin{proposition}[Principal \texorpdfstring{$p$}{p}-adic obstruction]\label{prop:p-obst}
+We have $\Zp\langle t \rangle \subseteq \Zp[[t]] \subseteq \Zp[[t]][1/p]$, and
+for every subring $A_0 \subseteq \Zp[[t]][1/p]$ containing $p$, no topological
+ring topology on $\Qp[[t]]$ makes $(A_0, (p))$ an open adic pair.
+\end{proposition}
+
+\begin{proof}
+The inclusions are immediate (taking $B = 1$ for $\Zp[[t]] \subseteq
+\Zp[[t]][1/p]$). If $(A_0, (p))$ were an open adic pair on $\Qp[[t]]$,
+applying Proposition~\ref{prop:unit-loc} to
+$f_{\mathrm{esc}} := \sum_{n=0}^{\infty} p^{-n} t^n$ would give $m \ge 0$ with
+$p^m f_{\mathrm{esc}} \in A_0 \subseteq \Zp[[t]][1/p]$, so
+$p^{n-m} = |\mathrm{coeff}_n(p^m f_{\mathrm{esc}})|_p \le B$ for some $B \ge 0$
+and all $n \ge 0$, failing for $n = m + d$ once $p^d > B$.
+\end{proof}
+
+\subsection{Complete separated Tate subrings and proof of Theorem~\ref{thm:subrings}}\label{subsec:affinoid}
+
+\begin{lemma}[Weighted Gauss--affinoid norms and completeness]\label{lem:affinoid}
+Both the bounded subring $B_{\mathrm{bdd}} := \Zp[[t]][1/p]$ equipped with
+$\|f\|_\infty := \sup_{n \ge 0} |a_n|_p$ and each decay subring
+$B_m := \{f \in \Qp[[t]] : \mathcal{D}_{p,m}(f)\}$ ($m \ge 0$) equipped with
+$\|f\|_m := \sup_{n \ge 0} |a_n|_p\,w_m(n)$ satisfy all hypotheses of
+Lemma~\ref{lem:tate-norm} (relative to $\iota_C$), and their induced metric
+uniformities are complete.
+\end{lemma}
+
+\begin{proof}
+For $B_m$ ($m \ge 0$), $\|f\|_m \in \RR_{\ge 0}$ is finite by
+Lemma~\ref{lem:decay}(2), positive definite because $w_m(n) > 0$, ultrametric
+coordinatewise, and submultiplicative because every $n \ge 0$ satisfies
+\[
+|\mathrm{coeff}_n(fg)|_p\,w_m(n) \le \max_{i+j=n}
+\bigl(|a_i|_p w_m(i)\bigr)\bigl(|b_j|_p w_m(j)\bigr) \le \|f\|_m\,\|g\|_m,
+\]
+with
+$\|\iota_C(c)\|_m = |c|_p$ and $\|\iota_C(c) f\|_m = |c|_p\,\|f\|_m$. Given a
+Cauchy sequence $(f^{(r)})_{r \ge 0}$ in $B_m$ with coefficients $a^{(r)}_n$,
+the bound $|a^{(r)}_n - a^{(s)}_n|_p \le w_m(n)^{-1} \|f^{(r)} - f^{(s)}\|_m$
+gives coordinate limits $a_n \in \Qp$; set $f := \sum_{n=0}^{\infty} a_n t^n$.
+For any $\eta > 0$, choosing $R_\eta$ with $\|f^{(r)} - f^{(s)}\|_m < \eta$
+for $r, s \ge R_\eta$ and letting $s \to \infty$ gives
+$|a^{(r)}_n - a_n|_p\,w_m(n) \le \eta$ for all $r \ge R_\eta$ and $n \ge 0$.
+Given $\varepsilon > 0$, taking $r = R_{\varepsilon/2}$ and picking $N$ with
+$|a^{(r)}_n|_p\,w_m(n) < \varepsilon/2$ for $n \ge N$ gives
+$|a_n|_p\,w_m(n) \le \varepsilon/2 < \varepsilon$ for $n \ge N$, so
+$f \in B_m$ by Lemma~\ref{lem:decay}(1), and
+$\|f^{(r)} - f\|_m \le \varepsilon/2 < \varepsilon$ for all
+$r \ge R_{\varepsilon/2}$. The case of $(B_{\mathrm{bdd}}, \|\cdot\|_\infty)$
+is identical, with boundedness $|a_n|_p \le 1 + \|f^{(R_1)}\|_\infty$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of topologies on $\Qp[[t]]$ and its subrings
+(Theorems~\ref{thm:main}--\ref{thm:subrings}; N/A marks that $\Zp[[t]]$
+contains $\Zp$ rather than $\Qp$).}\label{tab:subrings}
+\footnotesize
+\begin{tabular}{l ccccccc}
+\toprule
+Ring and topology & Huber & Tate & Comp. & T2 & $\iota_C$ cont. & $t^n \to 0$ & $S_N(f) \to f$ \\
+\midrule
+$\Qp[[t]]$, complete sep.\ $\iota_C$-cont.     & No  & No  & --  & --  & --  & --  & --  \\
+$\Qp[[t]]$, product $u_{\mathrm{prod}}$        & No  & No  & Yes & Yes & Yes & Yes & Yes \\
+$\Qp[[t]]$, spectral norm $u_{\mathrm{tr}}$    & Yes & Yes & No  & Yes & Yes & Yes & No  \\
+$\Qp[[t]]$, $\mathrm{coeff}_0$-pullback $u_{\mathrm{nh}}$ & Yes & Yes & Yes & No  & Yes & Yes & Yes \\
+$\Qp[[t]]$, $(t)$-adic $u_t$                   & Yes & No  & Yes & Yes & No  & Yes & Yes \\
+$\Qp[[t]]$, discrete $u_{\mathrm{disc}}$       & Yes & No  & Yes & Yes & No  & No  & No  \\
+$\Zp[[t]]$, $(p, t)$-adic                      & Yes & No  & Yes & Yes & N/A & Yes & Yes \\
+$\Zp[[t]][1/p]$, sup norm $\|\cdot\|_\infty$   & Yes & Yes & Yes & Yes & Yes & No  & No  \\
+$\Qp\langle t \rangle$, Gauss norm $\|\cdot\|_0$ & Yes & Yes & Yes & Yes & Yes & No  & Yes \\
+$\Qp\langle t, t^m/p \rangle$ ($m \ge 1$), $\|\cdot\|_m$ & Yes & Yes & Yes & Yes & Yes & Yes & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:subrings}]
+Parts (1) and (2) are Propositions~\ref{prop:zp} and~\ref{prop:p-obst}. For
+(3), $f_{\mathrm{esc}} = \sum_{n=0}^{\infty} p^{-n} t^n$ witnesses
+$\Zp[[t]][1/p] \subsetneq \Qp[[t]]$ and $\sum_{n=0}^{\infty} t^n$ witnesses
+$\Qp\langle t \rangle \subsetneq \Zp[[t]][1/p]$ (using
+Lemma~\ref{lem:decay}(2)); Lemmas~\ref{lem:tate-norm} and~\ref{lem:affinoid}
+furnish the complete separated Tate uniformities and embeddings $\iota_C$ with
+unit balls $\Zp[[t]]$ and $\Zp\langle t \rangle$, while
+$\|t^N\|_\infty = \|t^N\|_0 = 1$ prevents $t^N \to 0$. For (4), every
+$m, n \ge 1$ satisfies
+$|\mathrm{coeff}_n(f_{\mathrm{esc}})|_p\,p^{-n/m} = p^{n - n/m} \ge 1$, so
+$f_{\mathrm{esc}} \notin \Qp\langle t, t^m / p \rangle$ by
+Lemma~\ref{lem:decay}(1). Fixing $m \ge 1$, set $r_m := p^{-1/m} \in (0, 1)$;
+if $|a_n|_p \le B$ for all $n$, then $|a_n|_p\,p^{-n/m} \le B r_m^n \to 0$,
+giving $\Zp[[t]], \Qp\langle t \rangle \subseteq \Zp[[t]][1/p] \subseteq
+\Qp\langle t, t^m / p \rangle$ (strict via
+$\sum_{k=0}^{\infty} p^{-k} t^{(m+1)k}$), while $p^{-1} t^m \in
+\Qp\langle t, t^m / p \rangle$ has vanishing coefficients for $n > m$.
+Lemmas~\ref{lem:tate-norm} and~\ref{lem:affinoid} yield the complete separated
+Tate uniformity and isometric $\iota_C$, and $\|t^n\|_m = r_m^n \to 0$ gives
+topological nilpotence of $t$. Table~\ref{tab:subrings} collects all ten
+regimes (noting $\mathrm{coeff}_0(S_N(f)) = \mathrm{coeff}_0(f)$ for $N \ge 1$
+under $u_{\mathrm{nh}}$,
+$\|\sum_{n \ge 0} t^n - S_N(\sum_{n \ge 0} t^n)\|_\infty = 1$ on
+$\Zp[[t]][1/p]$, and $\|f - S_N(f)\|_m = \sup_{n \ge N} |a_n|_p w_m(n) \to 0$
+on $B_m$).
+\end{proof}
+
+\section{Formal Verification in Lean 4}\label{sec:lean}
+
+All definitions and theorems of Sections~\ref{sec:intro}--\ref{sec:subrings}
+are formalized in Lean~4 with Mathlib in the module
+\texttt{Mathoverflow436946.lean} (namespace \texttt{Mathoverflow436946}, using
+\texttt{PowerSeries.X} for $t$), depending only on the standard foundational
+axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+The file contains $16$ term-mode public definitions, $25$ public theorems, and
+$59$ private auxiliary lemmas across seven Mathlib imports covering $p$-adic
+integers, formal power series inverses, non-archimedean adic topologies, normed
+field completions, the non-archimedean spectral norm, and transcendence bases.
+Table~\ref{tab:decls} lists all $41$ public declarations in strictly ascending
+line order.
+
+\begin{table}[htbp]
+\centering
+\caption{Exported declarations in \texttt{Mathoverflow436946.lean} (16
+definitions and 25 theorems).}\label{tab:decls}
+\scriptsize
+\begin{tabular}{ll l}
+\toprule
+Kind & Declaration and line & Paper reference \\
+\midrule
+\texttt{def} & \leandecl{IsRingOfDefinitionWithIdeal}{69} & Section~\ref{sec:tate} \\
+\texttt{def} & \leandecl{IsHuberRing}{76} & Sections~\ref{subsec:problem}, \ref{sec:tate} \\
+\texttt{def} & \leandecl{IsTateRing}{83} & Sections~\ref{subsec:problem}, \ref{sec:tate} \\
+\texttt{def} & \leandecl{IsLinearlyAdicRing}{88} & Sections~\ref{subsec:problem}, \ref{sec:tate} \\
+\texttt{def} & \leandecl{IsCompleteHuberUniformity}{97} & Section~\ref{subsec:problem}, Theorem~\ref{thm:main} \\
+\texttt{def} & \leandecl{IsCompleteLinearlyAdicUniformity}{106} & Section~\ref{subsec:problem}, Theorem~\ref{thm:main} \\
+\texttt{def} & \leandecl{polyPartialSum}{113} & Theorem~\ref{thm:comp-free} \\
+\texttt{def} & \leandecl{HasHuberAxioms}{120} & Theorem~\ref{thm:boolean}, Table~\ref{tab:boolean} \\
+\texttt{def} & \leandecl{constIntRingOfDef}{136} & Theorem~\ref{thm:sharp}(2), Proposition~\ref{prop:non-t2} \\
+\texttt{def} & \leandecl{intPowerSeriesSubring}{152} & Theorem~\ref{thm:subrings}, Proposition~\ref{prop:zp} \\
+\texttt{def} & \leandecl{boundedPowerSeriesSubring}{174} & Theorem~\ref{thm:subrings}(2)--(3), Lemma~\ref{lem:affinoid} \\
+\texttt{def} & \leandecl{HasWeightedCoeffDecay}{199} & Section~\ref{sec:subrings}, Lemma~\ref{lem:decay} \\
+\texttt{thm} & \leandecl{hasWeightedCoeffDecay\_subring\_closure}{262} & Lemma~\ref{lem:decay}(3) \\
+\texttt{def} & \leandecl{tatePowerSeriesSubring}{356} & Theorem~\ref{thm:subrings}(3), Lemma~\ref{lem:decay} \\
+\texttt{def} & \leandecl{tateIntSubring}{366} & Theorem~\ref{thm:subrings}(2), Proposition~\ref{prop:p-obst} \\
+\texttt{def} & \leandecl{openDiscAffinoidSubring}{373} & Theorem~\ref{thm:subrings}(4), Lemma~\ref{lem:decay} \\
+\texttt{thm} & \leandecl{unit\_adic\_ringOfDefinition\_localization}{535} & Proposition~\ref{prop:unit-loc} \\
+\texttt{thm} & \leandecl{huber\_automatic\_tate\_reduction}{558} & Proposition~\ref{prop:intro-tate}, Theorem~\ref{thm:tate-red} \\
+\texttt{thm} & \leandecl{huber\_isTateRing\_of\_continuous\_C}{663} & Proposition~\ref{prop:intro-tate}, Corollary~\ref{cor:padic-tate} \\
+\texttt{thm} & \leandecl{automatic\_continuous\_constantCoeff}{1356} & Theorem~\ref{thm:main}(1), Proposition~\ref{prop:all-coeff} \\
+\texttt{thm} & \leandecl{automatic\_continuous\_coeff}{1368} & Theorem~\ref{thm:main}(1), Proposition~\ref{prop:all-coeff} \\
+\texttt{thm} & \leandecl{no\_complete\_huber\_topology\_mvPowerSeries}{1432} & Theorem~\ref{thm:main}(3), Lemma~\ref{lem:diag} \\
+\texttt{thm} & \leandecl{no\_complete\_linearlyAdic\_topology\_valued}{1448} & Theorem~\ref{thm:main}(2), Lemma~\ref{lem:diag} \\
+\texttt{thm} & \leandecl{no\_complete\_huber\_topology\_valued}{1460} & Theorem~\ref{thm:main}(2), Lemma~\ref{lem:diag} \\
+\texttt{thm} & \leandecl{no\_complete\_huber\_topology\_padic}{1472} & Theorem~\ref{thm:main}(4) (main theorem) \\
+\texttt{thm} & \leandecl{no\_complete\_ultrametric\_normedRing\_powerSeries}{1483} & Theorem~\ref{thm:main}(5) \\
+\texttt{thm} & \leandecl{no\_huber\_topology\_continuous\_coeff}{1613} & Theorem~\ref{thm:comp-free}(1) \\
+\texttt{thm} & \leandecl{no\_huber\_topology\_term\_tendsto\_zero}{1627} & Theorem~\ref{thm:comp-free}(2) \\
+\texttt{thm} & \leandecl{no\_huber\_topology\_partialSum\_tendsto}{1672} & Theorem~\ref{thm:comp-free}(3) \\
+\texttt{thm} & \leandecl{productTopology\_properties\_and\_not\_huber}{1700} & Theorem~\ref{thm:comp-free}(4) \\
+\texttt{thm} & \leandecl{exists\_incomplete\_hausdorff\_tate\_huber\_topology}{2449} & Theorem~\ref{thm:sharp}(1), Theorem~\ref{thm:incomp-tate} \\
+\texttt{thm} & \leandecl{nonHausdorffTopology\_complete\_tate\_huber}{2662} & Theorem~\ref{thm:sharp}(2), Proposition~\ref{prop:non-t2} \\
+\texttt{thm} & \leandecl{xAdicTopology\_complete\_hausdorff\_huber}{2804} & Theorem~\ref{thm:sharp}(3), Proposition~\ref{prop:t-disc}(1) \\
+\texttt{thm} & \leandecl{discreteTopology\_complete\_hausdorff\_huber}{2943} & Theorem~\ref{thm:sharp}(3), Proposition~\ref{prop:t-disc}(2) \\
+\texttt{thm} & \leandecl{hasHuberAxioms\_iff}{2993} & Theorem~\ref{thm:boolean}, Table~\ref{tab:boolean} \\
+\texttt{def} & \leandecl{intPowerSeriesMaxIdeal}{3031} & Proposition~\ref{prop:zp} \\
+\texttt{thm} & \leandecl{intPowerSeries\_pXAdic\_huber\_and\_obstruction}{3061} & Theorem~\ref{thm:subrings}(1), Proposition~\ref{prop:zp} \\
+\texttt{thm} & \leandecl{subring\_of\_bounded\_not\_pAdic\_ringOfDefinition}{3327} & Theorem~\ref{thm:subrings}(2), Proposition~\ref{prop:p-obst} \\
+\texttt{thm} & \leandecl{boundedPowerSeries\_complete\_tate\_huber}{3639} & Theorem~\ref{thm:subrings}(3), Lemma~\ref{lem:affinoid} \\
+\texttt{thm} & \leandecl{tatePowerSeries\_complete\_tate\_huber}{3733} & Theorem~\ref{thm:subrings}(3), Lemma~\ref{lem:affinoid} \\
+\texttt{thm} & \leandecl{openDiscAffinoid\_complete\_tate\_huber}{3802} & Theorem~\ref{thm:subrings}(4), Lemma~\ref{lem:affinoid} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+
+\begin{thebibliography}{16}
+
+\bibitem{Allan1972}
+G.~R. Allan, \emph{Embedding the algebra of formal power series in a Banach
+algebra}, Proc. London Math. Soc. (3) \textbf{25} (1972), no.~2, 329--340,
+\url{https://doi.org/10.1112/plms/s3-25.2.329}.
+
+\bibitem{BGR1984}
+S.~Bosch, U.~G\"untzer, and R.~Remmert, \emph{Non-Archimedean Analysis: A
+Systematic Approach to Rigid Analytic Geometry}, Grundlehren der
+mathematischen Wissenschaften, vol.~261, Springer-Verlag, Berlin, 1984,
+\url{https://doi.org/10.1007/978-3-642-52229-1}.
+
+\bibitem{Buzzard2020}
+K.~Buzzard, J.~Commelin, and P.~Massot, \emph{Formalising perfectoid spaces},
+Proceedings of the 9th ACM SIGPLAN International Conference on Certified
+Programs and Proofs (CPP 2020), Association for Computing Machinery, New York,
+2020, pp.~299--312, \url{https://doi.org/10.1145/3372885.3373830}.
+
+\bibitem{Dales2000}
+H.~G. Dales, \emph{Banach Algebras and Automatic Continuity}, London
+Mathematical Society Monographs, New Series, vol.~24, The Clarendon Press,
+Oxford University Press, New York, 2000,
+\url{https://doi.org/10.1093/oso/9780198500131.001.0001}.
+
+\bibitem{Huber1993}
+R.~Huber, \emph{Continuous valuations}, Math. Z. \textbf{212} (1993), no.~1,
+455--477, \url{https://doi.org/10.1007/BF02571668}.
+
+\bibitem{Huber1994}
+R.~Huber, \emph{A generalization of formal schemes and rigid analytic
+varieties}, Math. Z. \textbf{217} (1994), no.~1, 513--551,
+\url{https://doi.org/10.1007/BF02571959}.
+
+\bibitem{Huber1996}
+R.~Huber, \emph{\'Etale Cohomology of Rigid Analytic Varieties and Adic
+Spaces}, Aspects of Mathematics, vol.~E30, Friedr. Vieweg and Sohn,
+Braunschweig, 1996, \url{https://doi.org/10.1007/978-3-663-09991-8}.
+
+\bibitem{Loy1969}
+R.~J. Loy, \emph{Continuity of derivations on topological algebras of power
+series}, Bull. Austral. Math. Soc. \textbf{1} (1969), no.~3, 419--424,
+\url{https://doi.org/10.1017/S0004972700042349}.
+
+\bibitem{Loy1970}
+R.~J. Loy, \emph{Uniqueness of the complete norm topology and continuity of
+derivations on Banach algebras}, Tohoku Math. J. (2) \textbf{22} (1970),
+no.~3, 371--378, \url{https://doi.org/10.2748/tmj/1178242764}.
+
+\bibitem{Loy1971}
+R.~J. Loy, \emph{Uniqueness of the Fr\'echet space topology on certain
+topological algebras}, Bull. Austral. Math. Soc. \textbf{4} (1971), no.~1,
+1--7, \url{https://doi.org/10.1017/S0004972700046190}.
+
+\bibitem{Loy1974}
+R.~J. Loy, \emph{Banach algebras of power series}, J. Austral. Math. Soc.
+\textbf{17} (1974), no.~3, 263--273,
+\url{https://doi.org/10.1017/S1446788700017043}.
+
+\bibitem{Nissan2022}
+N.~Nissan, \emph{Is the ring of power series with $p$-adic coefficients
+Huber}, MathOverflow Question~436946, December 20, 2022 (edited December 24,
+2022), \url{https://mathoverflow.net/questions/436946}.
+
+\bibitem{Schikhof1984}
+W.~H. Schikhof, \emph{Uniqueness of Banach algebra topology for a class of
+non-archimedean algebras}, Indag. Math. \textbf{87} (1984), no.~1, 47--49,
+\url{https://doi.org/10.1016/1385-7258(84)90055-6}.
+
+\bibitem{Schneider2002}
+P.~Schneider, \emph{Nonarchimedean Functional Analysis}, Springer Monographs
+in Mathematics, Springer-Verlag, Berlin, 2002,
+\url{https://doi.org/10.1007/978-3-662-04728-6}.
+
+\bibitem{ScholzeWeinstein2020}
+P.~Scholze and J.~Weinstein, \emph{Berkeley Lectures on $p$-adic Geometry},
+Annals of Mathematics Studies, vol.~207, Princeton University Press,
+Princeton, NJ, 2020, \url{https://doi.org/10.1515/9780691202150}.
+
+\bibitem{Wedhorn2019}
+T.~Wedhorn, \emph{Adic Spaces}, arXiv preprint arXiv:1910.05934, 2019,
+\url{https://arxiv.org/abs/1910.05934}.
+
+\end{thebibliography}
+
+\end{document}
